@@ -1,0 +1,602 @@
+/**
+ * FIGMA DESIGN SYSTEM TOKENS
+ * Automatically generated. Do not edit directly.
+ * Generation Date: 30/06/2026, 15:40:58
+ *
+ * 📢 DESIGN SYSTEM ARCHITECTURE INSTRUCTIONS:
+ * =========================================================================
+ * 1. COLOR ROLES (--color-*) represent the semantic UI layer. Always apply
+ *    these variables to elements in your application.
+ *    Example: color: var(--color-on-surface); background: var(--color-surface);
+ *
+ * 2. PRIMITIVE COLORS (--primitive-color-*) represent the raw core palette.
+ *    ❌ DO NOT use primitive variables directly in UI layouts.
+ *    This preserves theme scalability and enables easy palette overrides.
+ * =========================================================================
+ */
+
+:root {
+  /* ==========================================================================
+     PRIMITIVE COLORS (Core palette foundations - DO NOT USE DIRECTLY)
+     ========================================================================== */
+  --primitive-color-key-colors-group-primary-key-color: #5a199b;
+  --primitive-color-key-colors-group-secondary-key-color: #c67dff;
+  --primitive-color-key-colors-group-tertiary-key-color: #3c0a6d;
+  --primitive-color-key-colors-group-neutral-key-color: #313132;
+  --primitive-color-key-colors-group-neutral-variant-key-color: #b7b4bc;
+  --primitive-color-key-colors-group-error-key-color: #ee3030;
+  --primitive-color-primary-color-pallete-primary-0: #000000;
+  --primitive-color-primary-color-pallete-primary-10: #19072c;
+  --primitive-color-primary-color-pallete-primary-20: #340066;
+  --primitive-color-primary-color-pallete-primary-30: #4c1584;
+  --primitive-color-primary-color-pallete-primary-40: #661cb0;
+  --primitive-color-primary-color-pallete-primary-50: #872fd0;
+  --primitive-color-primary-color-pallete-primary-60: #994fe3;
+  --primitive-color-primary-color-pallete-primary-70: #b27bea;
+  --primitive-color-primary-color-pallete-primary-80: #cca7f1;
+  --primitive-color-primary-color-pallete-primary-90: #e5d3f8;
+  --primitive-color-primary-color-pallete-primary-95: #f2e9fb;
+  --primitive-color-primary-color-pallete-primary-98: #faf6fe;
+  --primitive-color-primary-color-pallete-primary-99: #fcfbfe;
+  --primitive-color-primary-color-pallete-primary-100: #ffffff;
+  --primitive-color-secondary-color-pallete-secondary-0: #000000;
+  --primitive-color-secondary-color-pallete-secondary-10: #1d0033;
+  --primitive-color-secondary-color-pallete-secondary-20: #390066;
+  --primitive-color-secondary-color-pallete-secondary-30: #560099;
+  --primitive-color-secondary-color-pallete-secondary-40: #7300cc;
+  --primitive-color-secondary-color-pallete-secondary-50: #8f00ff;
+  --primitive-color-secondary-color-pallete-secondary-60: #a633ff;
+  --primitive-color-secondary-color-pallete-secondary-70: #bc66ff;
+  --primitive-color-secondary-color-pallete-secondary-80: #d299ff;
+  --primitive-color-secondary-color-pallete-secondary-90: #e9ccff;
+  --primitive-color-secondary-color-pallete-secondary-95: #f4e5ff;
+  --primitive-color-secondary-color-pallete-secondary-98: #fbf5ff;
+  --primitive-color-secondary-color-pallete-secondary-99: #fdfaff;
+  --primitive-color-secondary-color-pallete-secondary-100: #ffffff;
+  --primitive-color-tertiary-color-pallete-tetriary-0: #000000;
+  --primitive-color-tertiary-color-pallete-tetriary-10: #1a042f;
+  --primitive-color-tertiary-color-pallete-tetriary-20: #33095d;
+  --primitive-color-tertiary-color-pallete-tetriary-30: #4d0d8c;
+  --primitive-color-tertiary-color-pallete-tetriary-40: #7300cc;
+  --primitive-color-tertiary-color-pallete-tetriary-50: #8115ea;
+  --primitive-color-tertiary-color-pallete-tetriary-60: #9a44ee;
+  --primitive-color-tertiary-color-pallete-tetriary-70: #b373f2;
+  --primitive-color-tertiary-color-pallete-tetriary-80: #cca2f6;
+  --primitive-color-tertiary-color-pallete-tetriary-90: #e6d0fb;
+  --primitive-color-tertiary-color-pallete-tetriary-95: #f2e8fd;
+  --primitive-color-tertiary-color-pallete-tetriary-98: #faf6fe;
+  --primitive-color-tertiary-color-pallete-tetriary-99: #fcfaff;
+  --primitive-color-tertiary-color-pallete-tetriary-100: #ffffff;
+  --primitive-color-neutral-color-pallete-neutral-0: #000000;
+  --primitive-color-neutral-color-pallete-neutral-10: #19191a;
+  --primitive-color-neutral-color-pallete-neutral-20: #323234;
+  --primitive-color-neutral-color-pallete-neutral-30: #4c4c4d;
+  --primitive-color-neutral-color-pallete-neutral-40: #656567;
+  --primitive-color-neutral-color-pallete-neutral-50: #7e7e81;
+  --primitive-color-neutral-color-pallete-neutral-60: #98989a;
+  --primitive-color-neutral-color-pallete-neutral-70: #b2b2b3;
+  --primitive-color-neutral-color-pallete-neutral0-80: #cbcbcd;
+  --primitive-color-neutral-color-pallete-neutral-90: #e5e5e6;
+  --primitive-color-neutral-color-pallete-neutral-95: #f2f2f2;
+  --primitive-color-neutral-color-pallete-neutral-98: #fafafa;
+  --primitive-color-neutral-color-pallete-neutral-99: #fcfcfc;
+  --primitive-color-neutral-color-pallete-neutral-100: #ffffff;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-0: #000000;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-10: #19181b;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-20: #323036;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-30: #4c4851;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-40: #65606c;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-50: #7e7887;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-60: #98939f;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-70: #b2aeb7;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-80: #cbc9cf;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-90: #e5e4e7;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-95: #f2f2f3;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-98: #fafafa;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-99: #fcfcfd;
+  --primitive-color-neutral-color-variant-pallette-neutral-variant-100: #ffffff;
+  --primitive-color-error-color-pallete-error-0: #000000;
+  --primitive-color-error-color-pallete-error-10: #2f0404;
+  --primitive-color-error-color-pallete-error-20: #5e0808;
+  --primitive-color-error-color-pallete-error-30: #8d0c0c;
+  --primitive-color-error-color-pallete-error-40: #bc1010;
+  --primitive-color-error-color-pallete-error-50: #eb1414;
+  --primitive-color-error-color-pallete-error-60: #ef4343;
+  --primitive-color-error-color-pallete-error-70: #f37272;
+  --primitive-color-error-color-pallete-error-80: #f7a1a1;
+  --primitive-color-error-color-pallete-error-90: #fbd0d0;
+  --primitive-color-error-color-pallete-error-95: #fde7e7;
+  --primitive-color-error-color-pallete-error-98: #fef6f6;
+  --primitive-color-error-color-pallete-error-99: #fffafa;
+  --primitive-color-error-color-pallete-error-100: #ffffff;
+
+  /* ==========================================================================
+     COLOR ROLES (Semantic UI elements - SAFE TO USE DIRECTLY)
+     ========================================================================== */
+  --color-primary: var(--primitive-color-key-colors-group-primary-key-color);
+  /* Resolved value: #5a199b */
+  --color-on-primary: var(--primitive-color-primary-color-pallete-primary-100);
+  /* Resolved value: #ffffff */
+  --color-primary-container: var(--primitive-color-primary-color-pallete-primary-90);
+  /* Resolved value: #e5d3f8 */
+  --color-on-primary-container: var(--primitive-color-primary-color-pallete-primary-30);
+  /* Resolved value: #4c1584 */
+  --color-secondary: var(--primitive-color-secondary-color-pallete-secondary-40);
+  /* Resolved value: #7300cc */
+  --color-on-secondary-color: var(--primitive-color-secondary-color-pallete-secondary-98);
+  /* Resolved value: #fbf5ff */
+  --color-secondary-container: var(--primitive-color-secondary-color-pallete-secondary-90);
+  /* Resolved value: #e9ccff */
+  --color-on-secondary-container: var(--primitive-color-secondary-color-pallete-secondary-30);
+  /* Resolved value: #560099 */
+  --color-tertiary: var(--primitive-color-tertiary-color-pallete-tetriary-40);
+  /* Resolved value: #7300cc */
+  --color-on-tertiary: var(--primitive-color-tertiary-color-pallete-tetriary-100);
+  /* Resolved value: #ffffff */
+  --color-tertiary-container: var(--primitive-color-tertiary-color-pallete-tetriary-90);
+  /* Resolved value: #e6d0fb */
+  --color-on-tertiary-container: var(--primitive-color-tertiary-color-pallete-tetriary-30);
+  /* Resolved value: #4d0d8c */
+  --color-error: var(--primitive-color-error-color-pallete-error-40);
+  /* Resolved value: #bc1010 */
+  --color-on-error: var(--primitive-color-error-color-pallete-error-100);
+  /* Resolved value: #ffffff */
+  --color-error-container: var(--primitive-color-error-color-pallete-error-90);
+  /* Resolved value: #fbd0d0 */
+  --color-on-error-container: var(--primitive-color-error-color-pallete-error-30);
+  /* Resolved value: #8d0c0c */
+  --color-surface: var(--primitive-color-neutral-color-pallete-neutral-98);
+  /* Resolved value: #fafafa */
+  --color-on-surface: var(--primitive-color-neutral-color-pallete-neutral-10);
+  /* Resolved value: #19191a */
+  --color-surface-variant: var(--primitive-color-neutral-color-variant-pallette-neutral-variant-90);
+  /* Resolved value: #e5e4e7 */
+  --color-surface-container: var(--primitive-color-neutral-color-pallete-neutral-95);
+  /* Resolved value: #f2f2f2 */
+  --color-surface-container-low: var(--primitive-color-neutral-color-pallete-neutral-98);
+  /* Resolved value: #fafafa */
+  --color-surface-container-lowest: var(--primitive-color-neutral-color-pallete-neutral-100);
+  /* Resolved value: #ffffff */
+  --color-inverse-surface: var(--primitive-color-neutral-color-pallete-neutral-20);
+  /* Resolved value: #323234 */
+  --color-inverse-on-surface: var(--primitive-color-neutral-color-pallete-neutral-95);
+  /* Resolved value: #f2f2f2 */
+  --color-surface-tint: var(--primitive-color-primary-color-pallete-primary-40);
+  /* Resolved value: #661cb0 */
+  --color-outline: var(--primitive-color-neutral-color-variant-pallette-neutral-variant-50);
+  /* Resolved value: #7e7887 */
+  --color-outline-variant: var(--primitive-color-neutral-color-variant-pallette-neutral-variant-80);
+  /* Resolved value: #cbc9cf */
+
+  /* ==========================================================================
+     SPACING TOKENS
+     ========================================================================== */
+  --spacing-new-group-no-spacing: 0px;
+  --spacing-new-group-extra-small-spacing: 4px;
+  --spacing-new-group-small-spacing: 8px;
+  --spacing-new-group-medium-spacing: 12px;
+  --spacing-new-group-base-spacing: 16px;
+  --spacing-new-group-large-spacing: 20px;
+  --spacing-new-group-extra-large-spacing: 24px;
+  --spacing-new-group-very-large-spacing: 32px;
+
+  /* ==========================================================================
+     EFFECT TOKENS (Box Shadows)
+     ========================================================================== */
+  --effect-hard-shadow: 4px 6px 8px 0px rgba(0, 0, 0, 0.32);
+  --effect-medium-shadow: 2px 4px 6px 0px rgba(0, 0, 0, 0.28);
+  --effect-soft-shadow: 2px 2px 20px 0px rgba(0, 0, 0, 0.12);
+
+  /* ==========================================================================
+     TYPOGRAPHY TOKENS
+     ========================================================================== */
+  /* Style Name: body large */
+  --typography-body-large-font-size: 16px;
+  --typography-body-large-text-decoration: none;
+  --typography-body-large-font-family: 'DM Sans', sans-serif;
+  --typography-body-large-font-weight: 500;
+  --typography-body-large-font-style: normal;
+  --typography-body-large-font-stretch: normal;
+  --typography-body-large-letter-spacing: -0.128px;
+  --typography-body-large-line-height: 24px;
+  --typography-body-large-paragraph-indent: 0px;
+  --typography-body-large-paragraph-spacing: 0px;
+  --typography-body-large-text-case: none;
+  /* Style Name: body medium */
+  --typography-body-medium-font-size: 14px;
+  --typography-body-medium-text-decoration: none;
+  --typography-body-medium-font-family: 'DM Sans', sans-serif;
+  --typography-body-medium-font-weight: 500;
+  --typography-body-medium-font-style: normal;
+  --typography-body-medium-font-stretch: normal;
+  --typography-body-medium-letter-spacing: -0.105px;
+  --typography-body-medium-line-height: 21px;
+  --typography-body-medium-paragraph-indent: 0px;
+  --typography-body-medium-paragraph-spacing: 0px;
+  --typography-body-medium-text-case: none;
+  /* Style Name: body small */
+  --typography-body-small-font-size: 12px;
+  --typography-body-small-text-decoration: none;
+  --typography-body-small-font-family: 'DM Sans', sans-serif;
+  --typography-body-small-font-weight: 500;
+  --typography-body-small-font-style: normal;
+  --typography-body-small-font-stretch: normal;
+  --typography-body-small-letter-spacing: -0.09px;
+  --typography-body-small-line-height: 18px;
+  --typography-body-small-paragraph-indent: 0px;
+  --typography-body-small-paragraph-spacing: 0px;
+  --typography-body-small-text-case: none;
+  /* Style Name: display large */
+  --typography-display-large-font-size: 64px;
+  --typography-display-large-text-decoration: none;
+  --typography-display-large-font-family: 'DM Sans', sans-serif;
+  --typography-display-large-font-weight: 500;
+  --typography-display-large-font-style: normal;
+  --typography-display-large-font-stretch: normal;
+  --typography-display-large-letter-spacing: -2.56px;
+  --typography-display-large-line-height: 96px;
+  --typography-display-large-paragraph-indent: 0px;
+  --typography-display-large-paragraph-spacing: 0px;
+  --typography-display-large-text-case: none;
+  /* Style Name: display medium */
+  --typography-display-medium-font-size: 50px;
+  --typography-display-medium-text-decoration: none;
+  --typography-display-medium-font-family: 'DM Sans', sans-serif;
+  --typography-display-medium-font-weight: 500;
+  --typography-display-medium-font-style: normal;
+  --typography-display-medium-font-stretch: normal;
+  --typography-display-medium-letter-spacing: -1.5px;
+  --typography-display-medium-line-height: 75px;
+  --typography-display-medium-paragraph-indent: 0px;
+  --typography-display-medium-paragraph-spacing: 0px;
+  --typography-display-medium-text-case: none;
+  /* Style Name: display small */
+  --typography-display-small-font-size: 40px;
+  --typography-display-small-text-decoration: none;
+  --typography-display-small-font-family: 'DM Sans', sans-serif;
+  --typography-display-small-font-weight: 500;
+  --typography-display-small-font-style: normal;
+  --typography-display-small-font-stretch: normal;
+  --typography-display-small-letter-spacing: -0.92px;
+  --typography-display-small-line-height: 60px;
+  --typography-display-small-paragraph-indent: 0px;
+  --typography-display-small-paragraph-spacing: 0px;
+  --typography-display-small-text-case: none;
+  /* Style Name: headline large */
+  --typography-headline-large-font-size: 32px;
+  --typography-headline-large-text-decoration: none;
+  --typography-headline-large-font-family: 'DM Sans', sans-serif;
+  --typography-headline-large-font-weight: 500;
+  --typography-headline-large-font-style: normal;
+  --typography-headline-large-font-stretch: normal;
+  --typography-headline-large-letter-spacing: -0.496px;
+  --typography-headline-large-line-height: 48px;
+  --typography-headline-large-paragraph-indent: 0px;
+  --typography-headline-large-paragraph-spacing: 0px;
+  --typography-headline-large-text-case: none;
+  /* Style Name: headline medium */
+  --typography-headline-medium-font-size: 28px;
+  --typography-headline-medium-text-decoration: none;
+  --typography-headline-medium-font-family: 'DM Sans', sans-serif;
+  --typography-headline-medium-font-weight: 500;
+  --typography-headline-medium-font-style: normal;
+  --typography-headline-medium-font-stretch: normal;
+  --typography-headline-medium-letter-spacing: -0.378px;
+  --typography-headline-medium-line-height: 42px;
+  --typography-headline-medium-paragraph-indent: 0px;
+  --typography-headline-medium-paragraph-spacing: 0px;
+  --typography-headline-medium-text-case: none;
+  /* Style Name: headline small */
+  --typography-headline-small-font-size: 24px;
+  --typography-headline-small-text-decoration: none;
+  --typography-headline-small-font-family: 'DM Sans', sans-serif;
+  --typography-headline-small-font-weight: 400;
+  --typography-headline-small-font-style: normal;
+  --typography-headline-small-font-stretch: normal;
+  --typography-headline-small-letter-spacing: -0.24px;
+  --typography-headline-small-line-height: 36px;
+  --typography-headline-small-paragraph-indent: 0px;
+  --typography-headline-small-paragraph-spacing: 0px;
+  --typography-headline-small-text-case: none;
+  /* Style Name: label large */
+  --typography-label-large-font-size: 14px;
+  --typography-label-large-text-decoration: none;
+  --typography-label-large-font-family: 'DM Sans', sans-serif;
+  --typography-label-large-font-weight: 500;
+  --typography-label-large-font-style: normal;
+  --typography-label-large-font-stretch: normal;
+  --typography-label-large-letter-spacing: -0.126px;
+  --typography-label-large-line-height: 21px;
+  --typography-label-large-paragraph-indent: 0px;
+  --typography-label-large-paragraph-spacing: 0px;
+  --typography-label-large-text-case: none;
+  /* Style Name: label medium */
+  --typography-label-medium-font-size: 12px;
+  --typography-label-medium-text-decoration: none;
+  --typography-label-medium-font-family: 'DM Sans', sans-serif;
+  --typography-label-medium-font-weight: 500;
+  --typography-label-medium-font-style: normal;
+  --typography-label-medium-font-stretch: normal;
+  --typography-label-medium-letter-spacing: -0.108px;
+  --typography-label-medium-line-height: 18px;
+  --typography-label-medium-paragraph-indent: 0px;
+  --typography-label-medium-paragraph-spacing: 0px;
+  --typography-label-medium-text-case: none;
+  /* Style Name: label small */
+  --typography-label-small-font-size: 11px;
+  --typography-label-small-text-decoration: none;
+  --typography-label-small-font-family: 'DM Sans', sans-serif;
+  --typography-label-small-font-weight: 500;
+  --typography-label-small-font-style: normal;
+  --typography-label-small-font-stretch: normal;
+  --typography-label-small-letter-spacing: -0.088px;
+  --typography-label-small-line-height: 16.5px;
+  --typography-label-small-paragraph-indent: 0px;
+  --typography-label-small-paragraph-spacing: 0px;
+  --typography-label-small-text-case: none;
+  /* Style Name: title large */
+  --typography-title-large-font-size: 22px;
+  --typography-title-large-text-decoration: none;
+  --typography-title-large-font-family: 'DM Sans', sans-serif;
+  --typography-title-large-font-weight: 500;
+  --typography-title-large-font-style: normal;
+  --typography-title-large-font-stretch: normal;
+  --typography-title-large-letter-spacing: -0.22px;
+  --typography-title-large-line-height: 33px;
+  --typography-title-large-paragraph-indent: 0px;
+  --typography-title-large-paragraph-spacing: 0px;
+  --typography-title-large-text-case: none;
+  /* Style Name: title medium */
+  --typography-title-medium-font-size: 16px;
+  --typography-title-medium-text-decoration: none;
+  --typography-title-medium-font-family: 'DM Sans', sans-serif;
+  --typography-title-medium-font-weight: 600;
+  --typography-title-medium-font-style: normal;
+  --typography-title-medium-font-stretch: normal;
+  --typography-title-medium-letter-spacing: -0.136px;
+  --typography-title-medium-line-height: 24px;
+  --typography-title-medium-paragraph-indent: 0px;
+  --typography-title-medium-paragraph-spacing: 0px;
+  --typography-title-medium-text-case: none;
+  /* Style Name: title small */
+  --typography-title-small-font-size: 14px;
+  --typography-title-small-text-decoration: none;
+  --typography-title-small-font-family: 'DM Sans', sans-serif;
+  --typography-title-small-font-weight: 600;
+  --typography-title-small-font-style: normal;
+  --typography-title-small-font-stretch: normal;
+  --typography-title-small-letter-spacing: -0.105px;
+  --typography-title-small-line-height: 21px;
+  --typography-title-small-paragraph-indent: 0px;
+  --typography-title-small-paragraph-spacing: 0px;
+  --typography-title-small-text-case: none;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY UTILITY CLASSES
+   ========================================================================== */
+
+/* Apply typography styling for body large */
+.typography-body-large {
+  font-size: var(--typography-body-large-font-size);
+  text-decoration: var(--typography-body-large-text-decoration);
+  font-family: var(--typography-body-large-font-family);
+  font-weight: var(--typography-body-large-font-weight);
+  font-style: var(--typography-body-large-font-style);
+  font-stretch: var(--typography-body-large-font-stretch);
+  letter-spacing: var(--typography-body-large-letter-spacing);
+  line-height: var(--typography-body-large-line-height);
+  text-indent: var(--typography-body-large-paragraph-indent);
+  --paragraph-spacing: var(--typography-body-large-paragraph-spacing);
+  text-transform: var(--typography-body-large-text-case);
+}
+
+/* Apply typography styling for body medium */
+.typography-body-medium {
+  font-size: var(--typography-body-medium-font-size);
+  text-decoration: var(--typography-body-medium-text-decoration);
+  font-family: var(--typography-body-medium-font-family);
+  font-weight: var(--typography-body-medium-font-weight);
+  font-style: var(--typography-body-medium-font-style);
+  font-stretch: var(--typography-body-medium-font-stretch);
+  letter-spacing: var(--typography-body-medium-letter-spacing);
+  line-height: var(--typography-body-medium-line-height);
+  text-indent: var(--typography-body-medium-paragraph-indent);
+  --paragraph-spacing: var(--typography-body-medium-paragraph-spacing);
+  text-transform: var(--typography-body-medium-text-case);
+}
+
+/* Apply typography styling for body small */
+.typography-body-small {
+  font-size: var(--typography-body-small-font-size);
+  text-decoration: var(--typography-body-small-text-decoration);
+  font-family: var(--typography-body-small-font-family);
+  font-weight: var(--typography-body-small-font-weight);
+  font-style: var(--typography-body-small-font-style);
+  font-stretch: var(--typography-body-small-font-stretch);
+  letter-spacing: var(--typography-body-small-letter-spacing);
+  line-height: var(--typography-body-small-line-height);
+  text-indent: var(--typography-body-small-paragraph-indent);
+  --paragraph-spacing: var(--typography-body-small-paragraph-spacing);
+  text-transform: var(--typography-body-small-text-case);
+}
+
+/* Apply typography styling for display large */
+.typography-display-large {
+  font-size: var(--typography-display-large-font-size);
+  text-decoration: var(--typography-display-large-text-decoration);
+  font-family: var(--typography-display-large-font-family);
+  font-weight: var(--typography-display-large-font-weight);
+  font-style: var(--typography-display-large-font-style);
+  font-stretch: var(--typography-display-large-font-stretch);
+  letter-spacing: var(--typography-display-large-letter-spacing);
+  line-height: var(--typography-display-large-line-height);
+  text-indent: var(--typography-display-large-paragraph-indent);
+  --paragraph-spacing: var(--typography-display-large-paragraph-spacing);
+  text-transform: var(--typography-display-large-text-case);
+}
+
+/* Apply typography styling for display medium */
+.typography-display-medium {
+  font-size: var(--typography-display-medium-font-size);
+  text-decoration: var(--typography-display-medium-text-decoration);
+  font-family: var(--typography-display-medium-font-family);
+  font-weight: var(--typography-display-medium-font-weight);
+  font-style: var(--typography-display-medium-font-style);
+  font-stretch: var(--typography-display-medium-font-stretch);
+  letter-spacing: var(--typography-display-medium-letter-spacing);
+  line-height: var(--typography-display-medium-line-height);
+  text-indent: var(--typography-display-medium-paragraph-indent);
+  --paragraph-spacing: var(--typography-display-medium-paragraph-spacing);
+  text-transform: var(--typography-display-medium-text-case);
+}
+
+/* Apply typography styling for display small */
+.typography-display-small {
+  font-size: var(--typography-display-small-font-size);
+  text-decoration: var(--typography-display-small-text-decoration);
+  font-family: var(--typography-display-small-font-family);
+  font-weight: var(--typography-display-small-font-weight);
+  font-style: var(--typography-display-small-font-style);
+  font-stretch: var(--typography-display-small-font-stretch);
+  letter-spacing: var(--typography-display-small-letter-spacing);
+  line-height: var(--typography-display-small-line-height);
+  text-indent: var(--typography-display-small-paragraph-indent);
+  --paragraph-spacing: var(--typography-display-small-paragraph-spacing);
+  text-transform: var(--typography-display-small-text-case);
+}
+
+/* Apply typography styling for headline large */
+.typography-headline-large {
+  font-size: var(--typography-headline-large-font-size);
+  text-decoration: var(--typography-headline-large-text-decoration);
+  font-family: var(--typography-headline-large-font-family);
+  font-weight: var(--typography-headline-large-font-weight);
+  font-style: var(--typography-headline-large-font-style);
+  font-stretch: var(--typography-headline-large-font-stretch);
+  letter-spacing: var(--typography-headline-large-letter-spacing);
+  line-height: var(--typography-headline-large-line-height);
+  text-indent: var(--typography-headline-large-paragraph-indent);
+  --paragraph-spacing: var(--typography-headline-large-paragraph-spacing);
+  text-transform: var(--typography-headline-large-text-case);
+}
+
+/* Apply typography styling for headline medium */
+.typography-headline-medium {
+  font-size: var(--typography-headline-medium-font-size);
+  text-decoration: var(--typography-headline-medium-text-decoration);
+  font-family: var(--typography-headline-medium-font-family);
+  font-weight: var(--typography-headline-medium-font-weight);
+  font-style: var(--typography-headline-medium-font-style);
+  font-stretch: var(--typography-headline-medium-font-stretch);
+  letter-spacing: var(--typography-headline-medium-letter-spacing);
+  line-height: var(--typography-headline-medium-line-height);
+  text-indent: var(--typography-headline-medium-paragraph-indent);
+  --paragraph-spacing: var(--typography-headline-medium-paragraph-spacing);
+  text-transform: var(--typography-headline-medium-text-case);
+}
+
+/* Apply typography styling for headline small */
+.typography-headline-small {
+  font-size: var(--typography-headline-small-font-size);
+  text-decoration: var(--typography-headline-small-text-decoration);
+  font-family: var(--typography-headline-small-font-family);
+  font-weight: var(--typography-headline-small-font-weight);
+  font-style: var(--typography-headline-small-font-style);
+  font-stretch: var(--typography-headline-small-font-stretch);
+  letter-spacing: var(--typography-headline-small-letter-spacing);
+  line-height: var(--typography-headline-small-line-height);
+  text-indent: var(--typography-headline-small-paragraph-indent);
+  --paragraph-spacing: var(--typography-headline-small-paragraph-spacing);
+  text-transform: var(--typography-headline-small-text-case);
+}
+
+/* Apply typography styling for label large */
+.typography-label-large {
+  font-size: var(--typography-label-large-font-size);
+  text-decoration: var(--typography-label-large-text-decoration);
+  font-family: var(--typography-label-large-font-family);
+  font-weight: var(--typography-label-large-font-weight);
+  font-style: var(--typography-label-large-font-style);
+  font-stretch: var(--typography-label-large-font-stretch);
+  letter-spacing: var(--typography-label-large-letter-spacing);
+  line-height: var(--typography-label-large-line-height);
+  text-indent: var(--typography-label-large-paragraph-indent);
+  --paragraph-spacing: var(--typography-label-large-paragraph-spacing);
+  text-transform: var(--typography-label-large-text-case);
+}
+
+/* Apply typography styling for label medium */
+.typography-label-medium {
+  font-size: var(--typography-label-medium-font-size);
+  text-decoration: var(--typography-label-medium-text-decoration);
+  font-family: var(--typography-label-medium-font-family);
+  font-weight: var(--typography-label-medium-font-weight);
+  font-style: var(--typography-label-medium-font-style);
+  font-stretch: var(--typography-label-medium-font-stretch);
+  letter-spacing: var(--typography-label-medium-letter-spacing);
+  line-height: var(--typography-label-medium-line-height);
+  text-indent: var(--typography-label-medium-paragraph-indent);
+  --paragraph-spacing: var(--typography-label-medium-paragraph-spacing);
+  text-transform: var(--typography-label-medium-text-case);
+}
+
+/* Apply typography styling for label small */
+.typography-label-small {
+  font-size: var(--typography-label-small-font-size);
+  text-decoration: var(--typography-label-small-text-decoration);
+  font-family: var(--typography-label-small-font-family);
+  font-weight: var(--typography-label-small-font-weight);
+  font-style: var(--typography-label-small-font-style);
+  font-stretch: var(--typography-label-small-font-stretch);
+  letter-spacing: var(--typography-label-small-letter-spacing);
+  line-height: var(--typography-label-small-line-height);
+  text-indent: var(--typography-label-small-paragraph-indent);
+  --paragraph-spacing: var(--typography-label-small-paragraph-spacing);
+  text-transform: var(--typography-label-small-text-case);
+}
+
+/* Apply typography styling for title large */
+.typography-title-large {
+  font-size: var(--typography-title-large-font-size);
+  text-decoration: var(--typography-title-large-text-decoration);
+  font-family: var(--typography-title-large-font-family);
+  font-weight: var(--typography-title-large-font-weight);
+  font-style: var(--typography-title-large-font-style);
+  font-stretch: var(--typography-title-large-font-stretch);
+  letter-spacing: var(--typography-title-large-letter-spacing);
+  line-height: var(--typography-title-large-line-height);
+  text-indent: var(--typography-title-large-paragraph-indent);
+  --paragraph-spacing: var(--typography-title-large-paragraph-spacing);
+  text-transform: var(--typography-title-large-text-case);
+}
+
+/* Apply typography styling for title medium */
+.typography-title-medium {
+  font-size: var(--typography-title-medium-font-size);
+  text-decoration: var(--typography-title-medium-text-decoration);
+  font-family: var(--typography-title-medium-font-family);
+  font-weight: var(--typography-title-medium-font-weight);
+  font-style: var(--typography-title-medium-font-style);
+  font-stretch: var(--typography-title-medium-font-stretch);
+  letter-spacing: var(--typography-title-medium-letter-spacing);
+  line-height: var(--typography-title-medium-line-height);
+  text-indent: var(--typography-title-medium-paragraph-indent);
+  --paragraph-spacing: var(--typography-title-medium-paragraph-spacing);
+  text-transform: var(--typography-title-medium-text-case);
+}
+
+/* Apply typography styling for title small */
+.typography-title-small {
+  font-size: var(--typography-title-small-font-size);
+  text-decoration: var(--typography-title-small-text-decoration);
+  font-family: var(--typography-title-small-font-family);
+  font-weight: var(--typography-title-small-font-weight);
+  font-style: var(--typography-title-small-font-style);
+  font-stretch: var(--typography-title-small-font-stretch);
+  letter-spacing: var(--typography-title-small-letter-spacing);
+  line-height: var(--typography-title-small-line-height);
+  text-indent: var(--typography-title-small-paragraph-indent);
+  --paragraph-spacing: var(--typography-title-small-paragraph-spacing);
+  text-transform: var(--typography-title-small-text-case);
+}

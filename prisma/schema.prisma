@@ -1,0 +1,117 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                   String     @id @default(cuid())
+  email                String     @unique
+  passwordHash         String?
+  authProvider         String?    // "credentials" | "google"
+  plan                 PlanTier   @default(FREE)
+  pagesUsedThisPeriod  Int        @default(0)
+  billingPeriodStart   DateTime   @default(now())
+  flutterwaveCustomerId String?
+  onboardingCompletedAt DateTime?
+  createdAt            DateTime   @default(now())
+  documents            Document[]
+}
+
+enum PlanTier {
+  FREE
+  PLUS
+  UNLIMITED
+}
+
+model Document {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  status      DocStatus    @default(PROCESSING)
+  pages       Page[]
+  uploads     Upload[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum DocStatus {
+  PROCESSING
+  READY_FOR_REVIEW
+  EXPORTED
+  FAILED
+}
+
+model Upload {
+  id            String    @id @default(cuid())
+  documentId    String
+  document      Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  originalName  String
+  status        UploadStatus @default(PENDING)
+  createdAt     DateTime  @default(now())
+}
+
+enum UploadStatus {
+  PENDING
+  COMPLETE
+  FAILED
+}
+
+model Page {
+  id             String       @id @default(cuid())
+  documentId     String
+  document       Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  order          Int
+  imageKey       String       // object storage key for original image
+  status         PageStatus   @default(QUEUED)
+  blocks         TextBlock[]
+  assets         PageAsset[]
+  createdAt      DateTime     @default(now())
+
+  @@unique([documentId, order])
+}
+
+enum PageStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model TextBlock {
+  id              String     @id @default(cuid())
+  pageId          String
+  page            Page       @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  order           Int
+  type            BlockType
+  content         String     @db.Text
+  confidence      Float
+  isLowConfidence Boolean    @default(false)
+  editedByUser    Boolean    @default(false)
+  modelVersion    String     // records which AI model/version produced this transcription
+
+  @@unique([pageId, order])
+}
+
+enum BlockType {
+  HEADING
+  PARAGRAPH
+  LIST_ITEM
+}
+
+model PageAsset {
+  id           String   @id @default(cuid())
+  pageId       String
+  page         Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  imageKey     String   // object storage key for cropped diagram/table image, or full-page fallback
+  isFullPageFallback Boolean @default(false) // true when bounding-box confidence was too low to crop
+  positionX    Float
+  positionY    Float
+  width        Float
+  height       Float
+  orderInPage  Int
+}
