@@ -8,17 +8,63 @@ generator client {
 }
 
 model User {
-  id                   String     @id @default(cuid())
-  email                String     @unique
-  passwordHash         String?
-  authProvider         String?    // "credentials" | "google"
-  plan                 PlanTier   @default(FREE)
-  pagesUsedThisPeriod  Int        @default(0)
-  billingPeriodStart   DateTime   @default(now())
+  id                    String     @id @default(cuid())
+  name                  String?
+  email                 String     @unique
+  passwordHash          String?
+  authProvider          String?    // "credentials" | "google"
+  avatarKey             String?    // object storage key for profile picture
+  emailVerified         DateTime?
+  plan                  PlanTier   @default(FREE)
+  pagesUsedThisPeriod   Int        @default(0)
+  billingPeriodStart    DateTime   @default(now())
   flutterwaveCustomerId String?
   onboardingCompletedAt DateTime?
-  createdAt            DateTime   @default(now())
-  documents            Document[]
+  dunningStartedAt      DateTime?
+  dunningAttempt        Int?
+  createdAt             DateTime   @default(now())
+  documents             Document[]
+  verifications         EmailVerification[]
+  sessions              Session[]
+  accounts              Account[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires      DateTime
+}
+
+model EmailVerification {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash   String    // sha-256 hash of the 32-byte verification code
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }
 
 enum PlanTier {
@@ -114,4 +160,25 @@ model PageAsset {
   width        Float
   height       Float
   orderInPage  Int
+}
+
+model ProcessedBillingEvent {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  createdAt DateTime @default(now())
+}
+
+model BillingAuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  oldPlan   PlanTier
+  newPlan   PlanTier
+  eventId   String
+  createdAt DateTime @default(now())
+}
+
+model PageRetryLog {
+  id        String   @id @default(cuid())
+  pageId    String
+  createdAt DateTime @default(now())
 }

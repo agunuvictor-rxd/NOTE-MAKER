@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "../../design-tokens.css";
+
+@theme {
+  --color-primary: #5a199b;
+  --color-primary-light: #661cb0;
+  --color-primary-container: #e5d3f8;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #4c1584;
+
+  --color-secondary: #7300cc;
+  --color-secondary-container: #e9ccff;
+  --color-on-secondary: #fbf5ff;
+  --color-on-secondary-container: #560099;
+
+  --color-tertiary: #7300cc;
+  --color-tertiary-container: #e6d0fb;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #4d0d8c;
+
+  --color-error: #bc1010;
+  --color-error-container: #fbd0d0;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #8d0c0c;
+
+  --color-surface: #fafafa;
+  --color-surface-dim: #f2f2f2;
+  --color-surface-container: #f2f2f2;
+  --color-surface-container-low: #fafafa;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-surface: #19191a;
+  --color-on-surface-variant: #4c4851;
+
+  --color-inverse-surface: #323234;
+  --color-inverse-on-surface: #f2f2f2;
+
+  --color-outline: #7e7887;
+  --color-outline-variant: #cbc9cf;
+
+  --color-card-bg: #e8f1fb;
+  --color-card-border: #e5d3f8;
+  --color-card-heading: #4c1584;
+
+  --font-sans: "DM Sans", sans-serif;
+}
+
+:root {
+  --background: var(--color-surface);
+  --foreground: var(--color-on-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #5a199b;
+    --color-primary-light: #cca7f1;
+    --color-primary-container: #340066;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #e5d3f8;
+
+    --color-secondary: #d299ff;
+    --color-secondary-container: #390066;
+    --color-on-secondary: #1d0033;
+    --color-on-secondary-container: #e9ccff;
+
+    --color-tertiary: #cca2f6;
+    --color-tertiary-container: #33095d;
+    --color-on-tertiary: #ffffff;
+    --color-on-tertiary-container: #e6d0fb;
+
+    --color-error: #f37272;
+    --color-error-container: #5e0808;
+    --color-on-error: #ffffff;
+    --color-on-error-container: #fbd0d0;
+
+    --color-surface: #19191a;
+    --color-surface-dim: #323234;
+    --color-surface-container: #323234;
+    --color-surface-container-low: #262628;
+    --color-surface-container-lowest: #19191a;
+    --color-on-surface: #e5e5e6;
+    --color-on-surface-variant: #cbc9cf;
+
+    --color-inverse-surface: #e5e5e6;
+    --color-inverse-on-surface: #19191a;
+
+    --color-outline: #98939f;
+    --color-outline-variant: #7e7887;
+
+    --background: var(--color-surface);
+    --foreground: var(--color-on-surface);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "DM Sans", sans-serif;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
