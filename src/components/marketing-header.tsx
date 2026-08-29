@@ -25,7 +25,7 @@ export function MarketingHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
         <BrandLogo
           href="/"
-          size={32}
+          size="2rem"
           textClassName="text-lg font-bold text-on-surface sm:text-xl"
         />
 
@@ -55,7 +55,7 @@ export function MarketingHeader() {
         <div className="flex items-center gap-3">
           <Link
             href="/login"
-            className="hidden text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface sm:inline-block"
+            className="hidden rounded-md py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface sm:inline-block"
           >
             Sign in
           </Link>
@@ -69,7 +69,7 @@ export function MarketingHeader() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-on-surface transition-colors hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface transition-colors hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
             aria-label="Toggle menu"
           >
             {mobileOpen ? (
@@ -97,7 +97,7 @@ export function MarketingHeader() {
                   key={item.href}
                   type="button"
                   onClick={() => { scrollTo(item.href); setMobileOpen(false); }}
-                  className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
+                  className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
                 >
                   {item.label}
                 </button>
@@ -106,7 +106,7 @@ export function MarketingHeader() {
                   key={item.href}
                   href={`/#${item.href}`}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
+                  className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
                 >
                   {item.label}
                 </Link>
@@ -115,14 +115,14 @@ export function MarketingHeader() {
             <Link
               href="/login"
               onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
+              className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
             >
               Sign in
             </Link>
             <Link
               href="/register"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 rounded-lg bg-primary px-3 py-2.5 text-center text-sm font-semibold text-on-primary hover:bg-primary-light"
+              className="mt-2 flex min-h-11 items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-center text-sm font-semibold text-on-primary hover:bg-primary-light"
             >
               Get Started
             </Link>

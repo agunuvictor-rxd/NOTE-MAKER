@@ -146,8 +146,8 @@ export default async function DocumentDetailPage({
 
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-on-surface sm:text-3xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="min-w-0 break-words text-2xl font-bold text-on-surface sm:text-3xl">
               {document.title}
             </h1>
             <span
@@ -182,7 +182,7 @@ export default async function DocumentDetailPage({
       </div>
 
       {isProcessing && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-tertiary-container bg-tertiary-container px-6 py-4">
+        <div className="flex flex-col items-stretch justify-between gap-4 rounded-xl border border-tertiary-container bg-tertiary-container px-6 py-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <svg
               viewBox="0 0 24 24"
@@ -249,7 +249,7 @@ export default async function DocumentDetailPage({
               </div>
             </div>
 
-            <div className="grid gap-6 p-6 lg:grid-cols-[220px_1fr]">
+            <div className="grid gap-6 p-6 lg:grid-cols-[13.75rem_1fr]">
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-outline-variant bg-surface-dim">
                 {image.mainUrl ? (
                   <Image
@@ -324,7 +324,7 @@ export default async function DocumentDetailPage({
                         image.assetUrls[assetIndex] ? (
                           <div
                             key={asset.id}
-                            className="relative aspect-square w-40 overflow-hidden rounded-lg border border-outline-variant bg-surface-dim"
+                            className="relative aspect-square w-32 overflow-hidden rounded-lg border border-outline-variant bg-surface-dim sm:w-40"
                           >
                             <Image
                               src={image.assetUrls[assetIndex]}

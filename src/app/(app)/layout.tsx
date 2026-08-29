@@ -31,7 +31,7 @@ export default async function AppLayout({
             verified={Boolean(user?.emailVerified)}
             userName={user?.name ?? null}
           />
-          <main className="mx-auto max-w-6xl px-6 py-8">
+          <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
             {needsVerification && user && <VerifyEmailCard email={user.email} />}
             {children}
           </main>

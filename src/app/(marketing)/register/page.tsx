@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 
 function BrandLogoHeader() {
   return (
     <BrandLogo
       href="/"
-      size={44}
+      size="2.75rem"
       textClassName="text-2xl font-bold text-on-surface"
       className="mb-6 justify-center sm:mb-8"
     />
@@ -27,8 +26,6 @@ export default function RegisterPage() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [validFields, setValidFields] = useState<Record<string, boolean>>({});
-  const router = useRouter();
-
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
   const passwordRequirements = [
@@ -155,8 +152,9 @@ export default function RegisterPage() {
         throw new Error("Account created but sign-in failed. Please try logging in.");
       }
 
-      router.push("/onboarding");
-      router.refresh();
+      // Hard-navigate so the session cookie is sent on a full page load
+      // (avoids the NextAuth client-side redirect/cookie race).
+      window.location.assign("/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
       setLoading(false);
@@ -183,7 +181,7 @@ export default function RegisterPage() {
               value={fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               onBlur={(e) => handleBlur("fullName", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.fullName ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.fullName ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.fullName && fieldErrors.fullName && (
               <p className="mt-1 text-sm text-error">{fieldErrors.fullName}</p>
@@ -200,7 +198,7 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={(e) => handleBlur("email", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.email ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.email ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.email && fieldErrors.email && (
               <p className="mt-1 text-sm text-error">{fieldErrors.email}</p>
@@ -217,7 +215,7 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => handleChange("password", e.target.value)}
               onBlur={(e) => handleBlur("password", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.password ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.password ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.password && fieldErrors.password && (
               <p className="mt-1 text-sm text-error">{fieldErrors.password}</p>
@@ -241,7 +239,7 @@ export default function RegisterPage() {
               value={confirmPassword}
               onChange={(e) => handleChange("confirmPassword", e.target.value)}
               onBlur={(e) => handleBlur("confirmPassword", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.confirmPassword ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.confirmPassword ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.confirmPassword && fieldErrors.confirmPassword && (
               <p className="mt-1 text-sm text-error">{fieldErrors.confirmPassword}</p>
@@ -256,7 +254,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading || !fullName.trim() || !email.trim() || !password.trim() || !confirmPassword.trim() || !passwordsMatch || unmetPasswordRequirements.length > 0}
-            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+            className="w-full min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
           >
             {loading ? "Creating account..." : "Create Account"}
           </button>
@@ -270,7 +268,7 @@ export default function RegisterPage() {
 
         <button
           onClick={() => signIn("google", { callbackUrl: "/onboarding" })}
-          className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface shadow-sm hover:bg-surface-dim"
+          className="w-full min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface shadow-sm hover:bg-surface-dim"
         >
           Continue with Google
         </button>

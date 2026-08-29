@@ -27,6 +27,7 @@ model User {
   verifications         EmailVerification[]
   sessions              Session[]
   accounts              Account[]
+  paymentLogs           PaymentLog[]
 }
 
 model Account {
@@ -175,6 +176,56 @@ model BillingAuditLog {
   newPlan   PlanTier
   eventId   String
   createdAt DateTime @default(now())
+}
+
+enum PaymentLogSource {
+  WEBHOOK
+  CHECKOUT_RETURN
+  CHECKOUT_CREATED
+  MANUAL_POLL
+}
+
+enum PaymentLogOutcome {
+  INITIATED
+  RECEIVED
+  APPLIED
+  DUPLICATE
+  REJECTED_INVALID_SIGNATURE
+  USER_NOT_FOUND
+  VERIFICATION_FAILED
+  DUNNING_TRIGGERED
+}
+
+enum PaymentVerificationStatus {
+  VERIFIED
+  VERIFY_FAILED
+  NOT_VERIFIED
+}
+
+model PaymentLog {
+  id                       String                     @id @default(cuid())
+  userId                   String?
+  user                     User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source                   PaymentLogSource
+  outcome                  PaymentLogOutcome
+  flutterwaveEventId       String?
+  txRef                    String?
+  flutterwaveTransactionId String?
+  reportedStatus           String?
+  verificationStatus       PaymentVerificationStatus?
+  amountMinor              Int?
+  currency                 String?
+  customerEmail            String?
+  flutterwaveCustomerId    String?
+  decidedPlan              PlanTier?
+  previousPlan             PlanTier?
+  rejectionReason          String?
+  rawPayload               Json?
+  createdAt                DateTime                   @default(now())
+
+  @@index([txRef])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model PageRetryLog {

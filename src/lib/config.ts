@@ -30,23 +30,23 @@ export const PLANS = {
     name: "Free",
     monthlyPrice: 0,
     yearlyPrice: 0,
-    currency: "USD",
+    currency: "NGN",
     pagesPerMonth: 20,
     docxExport: false,
   },
   PLUS: {
     name: "Plus",
-    monthlyPrice: 699,
-    yearlyPrice: 5999,
-    currency: "USD",
+    monthlyPrice: 950000,
+    yearlyPrice: 8000000,
+    currency: "NGN",
     pagesPerMonth: 150,
     docxExport: true,
   },
   UNLIMITED: {
     name: "Unlimited",
-    monthlyPrice: 1299,
-    yearlyPrice: 10999,
-    currency: "USD",
+    monthlyPrice: 1750000,
+    yearlyPrice: 15000000,
+    currency: "NGN",
     pagesPerMonth: 1000,
     docxExport: true,
   },
@@ -73,4 +73,10 @@ export function getPlanPrice(
   cycle: BillingCycle
 ): number {
   return cycle === "YEARLY" ? PLANS[tier].yearlyPrice : PLANS[tier].monthlyPrice;
+}
+
+export function formatPrice(amountInSmallestUnit: number): string {
+  if (amountInSmallestUnit <= 0) return "Free";
+  const naira = amountInSmallestUnit / 100;
+  return `₦${naira.toLocaleString("en-NG", { maximumFractionDigits: 0 })}`;
 }

@@ -119,7 +119,7 @@ export function VerifyEmailCard({ email }: { email: string }) {
         <button
           onClick={() => setDismissed(true)}
           aria-label="Dismiss verification prompt"
-          className="absolute right-3 top-3 rounded-md p-1.5 text-on-surface-variant hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <svg
             viewBox="0 0 24 24"
@@ -141,7 +141,7 @@ export function VerifyEmailCard({ email }: { email: string }) {
             <button
               onClick={handleSendEmail}
               disabled={sending}
-              className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+              className="mt-4 min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
             >
               {sending ? "Sending..." : "Send Verification Code"}
             </button>
@@ -169,12 +169,12 @@ export function VerifyEmailCard({ email }: { email: string }) {
                 placeholder="Verification code"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 font-mono text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:w-64"
+                className="w-full min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 font-mono text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary sm:w-64"
               />
               <button
                 type="submit"
                 disabled={loading || !code.trim()}
-                className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+                className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
               >
                 {loading ? "Verifying..." : "Verify"}
               </button>

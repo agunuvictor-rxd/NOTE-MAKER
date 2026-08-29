@@ -43,7 +43,7 @@ function AvatarMenu({ userName }: { userName: string | null }) {
   }, [open]);
 
   const menuItemClasses =
-    "block w-full px-4 py-2 text-left text-sm text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container";
+    "flex min-h-11 w-full items-center px-4 py-2 text-left text-sm text-on-surface-variant hover:bg-primary-container hover:text-on-primary-container";
 
   return (
     <div className="relative" ref={containerRef}>
@@ -53,7 +53,7 @@ function AvatarMenu({ userName }: { userName: string | null }) {
         aria-haspopup="menu"
         aria-expanded={open}
         title={userName ?? undefined}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary-container text-sm font-semibold text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-primary-container text-sm font-semibold text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {initials(userName)}
       </button>
@@ -100,7 +100,7 @@ export function AppNav({
   if (pathname === "/onboarding") return null;
 
   const linkClasses = (href: string) =>
-    `block rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+    `rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
       pathname === href
         ? "font-semibold text-primary"
         : "text-on-surface-variant hover:text-on-surface"
@@ -124,10 +124,10 @@ export function AppNav({
 
   return (
     <header className="border-b border-outline-variant bg-surface-container-lowest">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
         <BrandLogo
           href="/documents"
-          size={36}
+          size="2.25rem"
           textClassName="text-xl font-bold text-on-surface"
         />
 
@@ -160,7 +160,7 @@ export function AppNav({
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className="rounded-md p-2 text-on-surface-variant hover:text-on-surface md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-dim hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
         >
           {open ? (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
@@ -185,7 +185,7 @@ export function AppNav({
                     setOpen(false);
                     openUploadDrawer();
                   }}
-                  className={linkClasses(item.href)}
+                  className={`flex min-h-11 flex-1 items-center ${linkClasses(item.href)}`}
                 >
                   {item.label}
                 </button>
@@ -193,7 +193,7 @@ export function AppNav({
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={linkClasses(item.href)}
+                  className={`flex min-h-11 flex-1 items-center ${linkClasses(item.href)}`}
                 >
                   {item.label}
                 </Link>

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyWebhookHash, reconcileAndApply } from "@/server/billing";
+import { verifyWebhookRequest, reconcileAndApply } from "@/server/billing";
 
 export async function POST(req: NextRequest) {
-  const hashHeader = req.headers.get("verif-hash");
+  const verifHash = req.headers.get("verif-hash");
+  const signature = req.headers.get("flutterwave-signature");
   const rawBody = await req.text();
 
-  if (!verifyWebhookHash(hashHeader)) {
-    console.warn("Rejected Flutterwave webhook: invalid verif-hash");
+  if (!verifyWebhookRequest(verifHash, signature, rawBody)) {
+    console.warn("Rejected Flutterwave webhook: invalid webhook signature");
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "billing:provision-plans": "tsx src/server/billing/provision-plans.ts",
+    "billing:doctor": "tsx src/server/billing/doctor.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

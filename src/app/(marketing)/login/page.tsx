@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 
 function BrandLogoHeader() {
   return (
     <BrandLogo
       href="/"
-      size={40}
+      size="2.5rem"
       textClassName="text-xl font-bold text-on-surface"
       className="mb-8 justify-center"
     />
@@ -25,7 +24,6 @@ export default function LoginPage() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [validFields, setValidFields] = useState<Record<string, boolean>>({});
-  const router = useRouter();
 
   function validateField(name: string, value: string) {
     const labels: Record<string, string> = {
@@ -96,8 +94,10 @@ export default function LoginPage() {
       setError("Invalid email or password");
       setLoading(false);
     } else {
-      router.push("/documents");
-      router.refresh();
+      // Hard-navigate so the freshly-set session cookie is sent on a full page
+      // load. A client-side router.push can race NextAuth's cookie commit and
+      // bounce the user back to /login before the server session is visible.
+      window.location.assign("/documents");
     }
   }
 
@@ -121,7 +121,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={(e) => handleBlur("email", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.email ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.email ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.email && fieldErrors.email && (
               <p className="mt-1 text-sm text-error">{fieldErrors.email}</p>
@@ -138,7 +138,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => handleChange("password", e.target.value)}
               onBlur={(e) => handleBlur("password", e.target.value)}
-              className={`w-full rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.password ? "bg-primary-container" : "bg-surface-container-lowest"}`}
+              className={`w-full min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${validFields.password ? "bg-primary-container" : "bg-surface-container-lowest"}`}
             />
             {touched.password && fieldErrors.password && (
               <p className="mt-1 text-sm text-error">{fieldErrors.password}</p>
@@ -150,7 +150,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+            className="w-full min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
@@ -164,7 +164,7 @@ export default function LoginPage() {
 
         <button
           onClick={() => signIn("google", { callbackUrl: "/onboarding" })}
-          className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface shadow-sm hover:bg-surface-dim"
+          className="w-full min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-on-surface shadow-sm hover:bg-surface-dim"
         >
           Continue with Google
         </button>

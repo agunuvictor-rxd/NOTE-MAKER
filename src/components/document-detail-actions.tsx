@@ -76,7 +76,7 @@ export function ExportButtons({
           type="button"
           onClick={() => handleExport("PDF")}
           disabled={busy !== null || disabled}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+          className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
         >
           {busy === "PDF" ? "Exporting…" : "Export PDF"}
         </button>
@@ -87,7 +87,7 @@ export function ExportButtons({
           title={
             !canDocx ? "DOCX export requires a paid plan" : undefined
           }
-          className="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+          className="min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
         >
           {busy === "DOCX" ? "Exporting…" : "Export DOCX"}
         </button>
@@ -135,7 +135,7 @@ export function RetryPageButton({ pageId }: { pageId: string }) {
         type="button"
         onClick={handleRetry}
         disabled={busy}
-        className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+        className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
       >
         {busy ? "Retrying…" : "Retry"}
       </button>
@@ -183,7 +183,7 @@ export function DeleteDocumentButton({
         type="button"
         onClick={handleDelete}
         disabled={busy}
-        className="rounded-lg border border-error px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+        className="min-h-11 rounded-lg border border-error px-4 py-2 text-sm font-semibold text-error hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
       >
         {busy ? "Deleting…" : "Delete document"}
       </button>
@@ -206,7 +206,7 @@ export function UploadMoreButton({
       onClick={() =>
         openUploadDrawer({ documentId, documentTitle })
       }
-      className="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       Upload more
     </button>
@@ -219,7 +219,7 @@ export function RefreshButton() {
     <button
       type="button"
       onClick={() => router.refresh()}
-      className="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       Refresh
     </button>

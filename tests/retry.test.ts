@@ -20,7 +20,7 @@ vi.mock("@/server/jobs/transcribe-page", () => ({
 import { getServerSession } from "@/server/auth";
 import { POST as retryPage } from "@/app/api/pages/[id]/retry/route";
 
-const mockSession = vi.mocked(getServerSession);
+const mockSession = getServerSession as ReturnType<typeof vi.fn>;
 
 async function callRetry(pageId: string) {
   return retryPage(

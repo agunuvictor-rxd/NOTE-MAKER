@@ -124,7 +124,7 @@ export function UploadDrawerProvider({
               onClick={closeDrawer}
               disabled={uploading}
               aria-label="Close upload drawer"
-              className="rounded-md p-2 text-on-surface-variant hover:bg-surface-dim hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-dim hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -154,7 +154,7 @@ export function UploadDrawerProvider({
               type="button"
               onClick={closeDrawer}
               disabled={uploading}
-              className="typography-label-large w-full rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="typography-label-large w-full min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2.5 text-on-surface hover:bg-surface-dim focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               Cancel
             </button>

@@ -106,7 +106,7 @@ export function ProfilePictureCard({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+            className="min-h-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
           >
             {uploading ? "Uploading..." : "Upload photo"}
           </button>
@@ -115,7 +115,7 @@ export function ProfilePictureCard({
               type="button"
               onClick={handleRemove}
               disabled={removing}
-              className="rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim disabled:opacity-50"
+              className="min-h-11 rounded-lg border border-outline-variant px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim disabled:opacity-50"
             >
               {removing ? "Removing..." : "Remove"}
             </button>

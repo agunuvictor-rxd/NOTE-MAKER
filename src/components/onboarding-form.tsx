@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { formatPrice } from "@/lib/config";
 
 export type OnboardingPlan = {
   tier: string;
@@ -119,7 +120,7 @@ export function OnboardingForm({
               <li
                 key={label}
                 aria-current={isActive ? "step" : undefined}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium ${
                   isActive
                     ? "bg-primary text-on-primary"
                     : isDone
@@ -249,7 +250,7 @@ export function OnboardingForm({
                       <span className="text-sm font-medium text-on-surface">
                         {plan.monthlyPrice === 0
                           ? "Free"
-                          : `$${(plan.monthlyPrice / 100).toFixed(2)}`}
+                          : formatPrice(plan.monthlyPrice)}
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-on-surface-variant">
@@ -269,7 +270,7 @@ export function OnboardingForm({
               type="button"
               onClick={() => setStep(step - 1)}
               disabled={loading}
-              className="rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface disabled:opacity-50"
+              className="min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface disabled:opacity-50"
             >
               Back
             </button>
@@ -289,7 +290,7 @@ export function OnboardingForm({
               type="button"
               onClick={handleNext}
               disabled={loading}
-              className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-light disabled:opacity-50"
             >
               {loading
                 ? "Setting up..."
@@ -308,7 +309,7 @@ export function OnboardingForm({
               type="button"
               onClick={handleSkip}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-dim px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-dim px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
             >
               <svg
                 width="16"

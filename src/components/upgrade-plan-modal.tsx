@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { formatPrice } from "@/lib/config";
 
 export type UpgradePlanOption = {
   tier: "PLUS" | "UNLIMITED";
@@ -12,10 +13,6 @@ export type UpgradePlanOption = {
 };
 
 type BillingCycle = "MONTHLY" | "YEARLY";
-
-function formatUsd(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 function savingsPercent(plan: UpgradePlanOption): number {
   if (plan.monthlyPrice <= 0) return 0;
@@ -156,7 +153,7 @@ export function UpgradePlanButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface transition-colors hover:border-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface transition-colors hover:border-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         Upgrade plan
       </button>
@@ -207,7 +204,7 @@ export function UpgradePlanButton({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="shrink-0 rounded-lg p-2 text-on-primary/80 transition-colors hover:bg-white/15 hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-2 text-on-primary/80 transition-colors hover:bg-white/15 hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <CloseIcon />
                 </button>
@@ -224,7 +221,7 @@ export function UpgradePlanButton({
                   type="button"
                   onClick={() => setCycle("MONTHLY")}
                   aria-pressed={cycle === "MONTHLY"}
-                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`min-h-11 rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     cycle === "MONTHLY"
                       ? "bg-surface-container-lowest text-on-surface shadow-sm"
                       : "text-on-surface-variant hover:bg-surface-dim hover:text-on-surface"
@@ -236,7 +233,7 @@ export function UpgradePlanButton({
                   type="button"
                   onClick={() => setCycle("YEARLY")}
                   aria-pressed={cycle === "YEARLY"}
-                  className={`flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`flex min-h-11 items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     cycle === "YEARLY"
                       ? "bg-surface-container-lowest text-on-surface shadow-sm"
                       : "text-on-surface-variant hover:bg-surface-dim hover:text-on-surface"
@@ -298,7 +295,7 @@ export function UpgradePlanButton({
 
                       <div className="mt-4 flex items-baseline gap-1.5">
                         <span className="text-3xl font-bold tracking-tight text-on-surface">
-                          {formatUsd(price)}
+                          {formatPrice(price)}
                         </span>
                         <span className="typography-body-medium text-on-surface-variant">
                           {cycle === "MONTHLY" ? "/month" : "/year"}
@@ -306,7 +303,7 @@ export function UpgradePlanButton({
                       </div>
                       {cycle === "YEARLY" && price > 0 && (
                         <p className="typography-body-small mt-1 text-on-surface-variant">
-                          ≈ {formatUsd(monthlyEquivalent)}/month, billed once a
+                          ≈ {formatPrice(monthlyEquivalent)}/month, billed once a
                           year
                         </p>
                       )}
@@ -385,7 +382,7 @@ export function UpgradePlanButton({
               <p className="typography-body-small mt-7 flex items-center justify-center gap-1.5 text-center text-on-surface-variant">
                 <LockIcon />
                 <span>
-                  Secure checkout powered by Flutterwave. Prices in USD &mdash;
+                  Secure checkout powered by Flutterwave. Prices in NGN &mdash;
                   your documents are never deleted.
                 </span>
               </p>

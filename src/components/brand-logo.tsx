@@ -6,14 +6,14 @@ const LOGO_GRADIENT_ID = "ns-brand-logo-bg";
 
 type BrandLogoProps = {
   href: string;
-  size?: number;
+  size?: string;
   className?: string;
   textClassName?: string;
 };
 
 export function BrandLogo({
   href,
-  size = 36,
+  size = "2.25rem",
   className = "",
   textClassName = "text-xl font-bold text-on-surface",
 }: BrandLogoProps) {

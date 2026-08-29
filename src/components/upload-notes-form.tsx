@@ -379,7 +379,7 @@ export function UploadNotesForm({
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Biology Lecture Notes"
             disabled={uploading}
-            className="typography-body-medium w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+            className="typography-body-medium w-full min-h-11 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
           />
         </div>
       )}
@@ -525,7 +525,7 @@ export function UploadNotesForm({
                   onClick={() => removeItem(item.id)}
                   disabled={uploading}
                   aria-label={`Remove ${item.file.name}`}
-                  className="shrink-0 rounded-md p-2 text-on-surface-variant hover:bg-error-container hover:text-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-on-surface-variant hover:bg-error-container hover:text-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                 >
                   <svg
                     viewBox="0 0 24 24"

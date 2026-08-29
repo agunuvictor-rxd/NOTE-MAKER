@@ -28,7 +28,7 @@ export async function DocumentList({ userId }: { userId: string }) {
 
   if (documents.length === 0) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-lowest p-12 text-center">
+      <div className="rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-lowest p-6 text-center sm:p-12">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7" aria-hidden="true">
             <path d="M7 3h7l4 4v14H7z" strokeLinecap="round" strokeLinejoin="round" />
@@ -58,11 +58,11 @@ export async function DocumentList({ userId }: { userId: string }) {
           ))}
         </div>
 
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <OpenUploadButton label="Upload your first notes" className="px-5 py-2.5" />
+        <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row">
+          <OpenUploadButton label="Upload your first notes" className="px-5" />
           <Link
             href="/account"
-            className="rounded-lg border border-outline-variant px-5 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-dim"
+            className="min-h-11 rounded-lg border border-outline-variant px-5 py-2.5 text-center text-sm font-semibold text-on-surface hover:bg-surface-dim"
           >
             View your plan
           </Link>
@@ -80,7 +80,7 @@ export async function DocumentList({ userId }: { userId: string }) {
         return (
           <div
             key={doc.id}
-            className="flex items-center justify-between rounded-xl border border-outline-variant bg-surface-container-lowest px-6 py-4 shadow-sm"
+            className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6"
           >
             <div className="min-w-0">
               <h3 className="font-semibold text-on-surface">{doc.title}</h3>
@@ -88,7 +88,7 @@ export async function DocumentList({ userId }: { userId: string }) {
                 {doc.pages.length} pages &middot; {completedPages} transcribed
               </p>
             </div>
-            <div className="ml-4 flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:ml-4 sm:justify-end">
               <span
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   DOC_STATUS_PILL_STYLES[doc.status]

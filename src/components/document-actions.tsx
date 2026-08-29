@@ -5,9 +5,9 @@ import { useUploadDrawer } from "@/components/upload-drawer";
 
 const VARIANT_CLASSES: Record<"primary" | "inverse", string> = {
   primary:
-    "rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    "min-h-11 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
   inverse:
-    "rounded-lg bg-on-primary px-4 py-2 text-center text-sm font-semibold text-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+    "min-h-11 rounded-lg bg-on-primary px-4 py-2.5 text-center text-sm font-semibold text-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
 };
 
 export function OpenUploadButton({
@@ -46,7 +46,7 @@ export function DocumentActionButton({
       <button
         type="button"
         onClick={() => router.push(`/documents/${documentId}`)}
-        className="rounded-md border border-primary p-1 text-sm font-semibold text-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="min-h-11 rounded-md border border-primary px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         Continue
       </button>
@@ -57,7 +57,7 @@ export function DocumentActionButton({
     <button
       type="button"
       onClick={() => openUploadDrawer()}
-      className="text-sm font-semibold text-primary hover:text-primary-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:text-primary-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       Upload notes
     </button>
