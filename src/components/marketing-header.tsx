@@ -6,8 +6,17 @@ import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 
 const NAV_ITEMS = [
-  { href: "testimonials", label: "Testimonials" },
-  { href: "contact", label: "Contact" },
+  { href: "/", label: "Home" },
+  { href: "/convert", label: "Converter" },
+  { href: "/ai", label: "AI Center" },
+  { href: "/pricing", label: "Pricing" },
+] as const;
+
+const HOME_ANCHOR_ITEMS = [
+  { id: "features", label: "Features" },
+  { id: "how-it-works", label: "How it works" },
+  { id: "testimonials", label: "Testimonials" },
+  { id: "contact", label: "Contact" },
 ] as const;
 
 export function MarketingHeader() {
@@ -29,27 +38,34 @@ export function MarketingHeader() {
           textClassName="text-lg font-bold text-on-surface sm:text-xl"
         />
 
-        <nav className="hidden items-center gap-6 text-sm font-medium md:flex lg:gap-8">
+        <nav className="hidden items-center gap-1 text-sm font-medium md:flex lg:gap-2">
           {NAV_ITEMS.map((item) => (
-            isHome ? (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`relative rounded-md px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                (item.href === "/" ? isHome : pathname === item.href)
+                  ? "text-primary after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-0.5 after:rounded-full after:bg-primary-light after:content-['']"
+                  : "text-on-surface-variant after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary-light after:transition-transform after:duration-200 after:content-[''] hover:text-on-surface hover:after:scale-x-100"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          {isHome && (
+            <span className="mx-2 h-5 w-px bg-outline-variant" aria-hidden="true" />
+          )}
+          {isHome &&
+            HOME_ANCHOR_ITEMS.map((item) => (
               <button
-                key={item.href}
+                key={item.id}
                 type="button"
-                onClick={() => scrollTo(item.href)}
+                onClick={() => scrollTo(item.id)}
                 className="relative rounded-md px-3 py-2 text-on-surface-variant transition-colors hover:text-on-surface after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary-light after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {item.label}
               </button>
-            ) : (
-              <Link
-                key={item.href}
-                href={`/#${item.href}`}
-                className="relative rounded-md px-3 py-2 text-on-surface-variant transition-colors hover:text-on-surface after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary-light after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {item.label}
-              </Link>
-            )
-          ))}
+            ))}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -61,7 +77,7 @@ export function MarketingHeader() {
           </Link>
           <Link
             href="/register"
-            className="hidden rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary focus-visible:ring-offset-2 sm:inline-block"
+            className="hidden rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:inline-block"
           >
             Get Started
           </Link>
@@ -92,26 +108,28 @@ export function MarketingHeader() {
         <div className="border-t border-outline-variant bg-surface-container-lowest px-4 pb-4 pt-2 md:hidden">
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
-              isHome ? (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex min-h-11 items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-surface-dim ${
+                  item.href === "/" && isHome ? "text-primary" : "text-on-surface-variant"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+            {isHome &&
+              HOME_ANCHOR_ITEMS.map((item) => (
                 <button
-                  key={item.href}
+                  key={item.id}
                   type="button"
-                  onClick={() => { scrollTo(item.href); setMobileOpen(false); }}
+                  onClick={() => { scrollTo(item.id); setMobileOpen(false); }}
                   className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
                 >
                   {item.label}
                 </button>
-              ) : (
-                <Link
-                  key={item.href}
-                  href={`/#${item.href}`}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-dim"
-                >
-                  {item.label}
-                </Link>
-              )
-            ))}
+              ))}
             <Link
               href="/login"
               onClick={() => setMobileOpen(false)}

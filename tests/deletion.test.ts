@@ -51,6 +51,17 @@ describe("account deletion (FR 28)", () => {
       data: { userId: user.id, codeHash: "abc123", expiresAt: new Date() },
     });
 
+    await prisma.pendingPlanChange.create({
+      data: {
+        userId: user.id,
+        plan: "PLUS",
+        billingCycle: "MONTHLY",
+        amountMinor: 950000,
+        currency: "NGN",
+        txRef: "tx-delete-cascade",
+      },
+    });
+
     await prisma.user.delete({ where: { id: user.id } });
 
     expect(await prisma.user.count({ where: { id: user.id } })).toBe(0);
@@ -60,5 +71,6 @@ describe("account deletion (FR 28)", () => {
     expect(await prisma.textBlock.count({ where: { id: block.id } })).toBe(0);
     expect(await prisma.pageAsset.count({ where: { id: asset.id } })).toBe(0);
     expect(await prisma.emailVerification.count()).toBe(0);
+    expect(await prisma.pendingPlanChange.count()).toBe(0);
   });
 });

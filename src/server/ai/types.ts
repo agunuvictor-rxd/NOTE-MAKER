@@ -1,3 +1,5 @@
+import type { TranscriptionSettings } from "@/lib/transcription-settings";
+
 export interface TranscriptionBlock {
   order: number;
   type: "HEADING" | "PARAGRAPH" | "LIST_ITEM";
@@ -20,5 +22,8 @@ export interface TranscriptionResult {
 }
 
 export interface AIAdapter {
-  transcribeImage(imageBuffer: Buffer): Promise<TranscriptionResult>;
+  transcribeImage(
+    imageBuffer: Buffer,
+    settings?: TranscriptionSettings
+  ): Promise<TranscriptionResult>;
 }

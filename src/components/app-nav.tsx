@@ -10,6 +10,7 @@ import { useUploadDrawer } from "@/components/upload-drawer";
 const navItems = [
   { href: "/documents", label: "Documents" },
   { href: "/upload", label: "Upload" },
+  { href: "/settings", label: "Settings" },
   { href: "/account", label: "Account" },
 ];
 
@@ -68,8 +69,8 @@ function AvatarMenu({ userName }: { userName: string | null }) {
           <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={menuItemClasses}>
             Billing
           </Link>
-          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={menuItemClasses}>
-            Settings
+          <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className={menuItemClasses}>
+            Editor Settings
           </Link>
           <div className="my-1 border-t border-outline-variant" />
           <button
@@ -100,14 +101,14 @@ export function AppNav({
   if (pathname === "/onboarding") return null;
 
   const linkClasses = (href: string) =>
-    `rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+    `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
       pathname === href
-        ? "font-semibold text-primary"
-        : "text-on-surface-variant hover:text-on-surface"
+        ? "bg-primary-container text-on-primary-container"
+        : "text-on-surface-variant hover:bg-surface-dim hover:text-on-surface"
     }`;
 
   const VerifiedBadge = () => (
-    <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 text-xs font-medium text-on-success-container">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -123,8 +124,8 @@ export function AppNav({
   );
 
   return (
-    <header className="border-b border-outline-variant bg-surface-container-lowest">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-lowest/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
         <BrandLogo
           href="/documents"
           size="2.25rem"

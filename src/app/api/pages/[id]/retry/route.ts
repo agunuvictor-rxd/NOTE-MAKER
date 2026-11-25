@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { MANUAL_RETRY_MAX, MANUAL_RETRY_WINDOW_MS } from "@/lib/config";
+import { assertTranscribeAllowed } from "@/server/rate-limit/ai-limits";
+import { RateLimitError } from "@/server/rate-limit";
 
 export async function POST(
   req: NextRequest,
@@ -50,10 +52,14 @@ export async function POST(
       );
     }
 
+    // Per-user transcription budget: a retry is a real transcription job, so
+    // it charges one token from the same window as batch enqueues.
+    await assertTranscribeAllowed(session.userId, 1);
+
     await prisma.$transaction([
       prisma.page.update({
         where: { id },
-        data: { status: "QUEUED" },
+        data: { status: "QUEUED", errorMessage: null },
       }),
       prisma.pageRetryLog.create({
         data: { pageId: id },
@@ -68,6 +74,13 @@ export async function POST(
     return NextResponse.json({ ok: true, retried: retryCount + 1 });
   } catch (err) {
     console.error("POST /api/pages/[id]/retry failed", err);
+    if (err instanceof RateLimitError) {
+      const retryAfterSec = Math.ceil(err.retryAfterMs / 1000);
+      return NextResponse.json(
+        { error: err.message, retryAfterSec },
+        { status: 429, headers: { "Retry-After": String(retryAfterSec) } }
+      );
+    }
     return NextResponse.json(
       { error: "Something went wrong" },
       { status: 500 }

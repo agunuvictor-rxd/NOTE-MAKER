@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { MarketingHeader } from "@/components/marketing-header";
+import { MarketingFooter } from "@/components/marketing-footer";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Your Notes, Typed — AI Handwriting to Documents",
+  "/convert": "Smart Converter — NoteScan",
+  "/ai": "AI Center — NoteScan",
+  "/pricing": "Plans & Pricing — NoteScan",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,9 +24,10 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="flex min-h-screen flex-col bg-surface">
       <MarketingHeader />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
+      <MarketingFooter />
     </div>
   );
 }

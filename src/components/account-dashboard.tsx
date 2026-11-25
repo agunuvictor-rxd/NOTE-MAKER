@@ -5,15 +5,15 @@ type AccountDashboardProps = {
 };
 
 const cardClasses =
-  "flex h-full flex-col rounded-lg border border-outline-variant bg-surface-variant p-4 shadow-[var(--effect-soft-shadow)] sm:p-5";
+  "relative flex h-full flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-6";
 
 const titleClasses =
   "typography-label-medium font-semibold uppercase tracking-[0.14em] text-on-surface-variant";
 
 const statClasses =
-  "text-4xl font-medium leading-[1.15] tracking-[-0.02em] text-on-surface";
+  "text-5xl font-bold leading-[1.1] tracking-[-0.03em] text-on-surface";
 
-const hintClasses = "text-xs font-medium text-on-surface-variant/70";
+const hintClasses = "text-xs font-medium text-on-surface-variant/80";
 
 function cappedCount(value: number, cap: number): string {
   return value > cap ? `${cap}+` : String(value);
@@ -21,7 +21,10 @@ function cappedCount(value: number, cap: number): string {
 
 function RemainingPill({ remaining, unit }: { remaining: number; unit: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-on-surface px-2 py-0.5 text-[11px] font-semibold text-surface">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-container px-3 py-1 text-[11px] font-semibold text-on-primary-container">
+      <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3" aria-hidden="true">
+        <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       {remaining} {unit} remaining
     </span>
   );
@@ -30,7 +33,11 @@ function RemainingPill({ remaining, unit }: { remaining: number; unit: string })
 function UsageBar({ used, cap }: { used: number; cap: number }) {
   const pct = cap > 0 ? Math.min(100, Math.round((used / cap) * 100)) : 0;
   const nearCap = pct >= 90;
-  const barColor = nearCap ? "bg-error" : "bg-on-surface";
+  const barColor = nearCap
+    ? "bg-error"
+    : pct >= 70
+      ? "bg-tertiary"
+      : "bg-primary";
 
   return (
     <div>
@@ -39,11 +46,11 @@ function UsageBar({ used, cap }: { used: number; cap: number }) {
           {pct}% of cap
         </span>
         <span className="text-[11px] font-medium text-on-surface-variant">
-          {used} / {cap}
+          {used} / {cap} used
         </span>
       </div>
       <div
-        className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-on-surface/20"
+        className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-surface-variant"
         role="progressbar"
         aria-valuenow={Math.min(used, cap)}
         aria-valuemin={0}
@@ -52,7 +59,7 @@ function UsageBar({ used, cap }: { used: number; cap: number }) {
         aria-label="Cap usage"
       >
         <div
-          className={`h-1.5 rounded-full ${barColor}`}
+          className={`h-2.5 rounded-full transition-all ${barColor}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -62,7 +69,7 @@ function UsageBar({ used, cap }: { used: number; cap: number }) {
 
 function MaxBadge({ cap }: { cap: number }) {
   return (
-    <span className="shrink-0 rounded-full bg-on-surface/10 px-2 py-0.5 text-[11px] font-semibold text-on-surface-variant">
+    <span className="shrink-0 rounded-full bg-surface-variant px-2.5 py-0.5 text-[11px] font-semibold text-on-surface-variant">
       {cap} MAX
     </span>
   );
@@ -71,12 +78,21 @@ function MaxBadge({ cap }: { cap: number }) {
 function BooksCard({ books }: { books: number }) {
   return (
     <article className={cardClasses}>
-      <div className="flex items-start justify-between gap-2">
+      <div
+        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-secondary/10 blur-2xl"
+        aria-hidden="true"
+      />
+      <div className="relative flex items-start justify-between gap-2">
         <h2 className={titleClasses}>Books</h2>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary/15 text-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+            <path d="M4 19.5V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16.5l-3.5-2-2 2-2-2-2 2-2-2z" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
       </div>
-      <p className={`mt-2 ${statClasses}`}>{books}</p>
-      <p className={`mt-1 ${hintClasses}`}>
-        Total books—unlimited on your plan
+      <p className={`relative mt-3 ${statClasses}`}>{books}</p>
+      <p className={`relative mt-1 ${hintClasses}`}>
+        Total books — unlimited on your plan
       </p>
     </article>
   );
@@ -93,14 +109,27 @@ function PagesCard({
 
   return (
     <article className={cardClasses}>
-      <div className="flex items-start justify-between gap-2">
+      <div
+        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-primary/10 blur-2xl"
+        aria-hidden="true"
+      />
+      <div className="relative flex items-start justify-between gap-2">
         <h2 className={titleClasses}>Pages this period</h2>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+            <path d="M7 3h7l4 4v14H7z" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M14 3v4h4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 13h6M9 16.5h6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </div>
+      <div className="relative mt-3 flex items-baseline gap-2">
+        <p className={statClasses}>{cappedCount(used, limit)}</p>
         <MaxBadge cap={limit} />
       </div>
-      <p className={`mt-2 ${statClasses}`}>{cappedCount(used, limit)}</p>
-      <p className={`mt-1 ${hintClasses}`}>Pages available on your {limit}-page plan</p>
+      <p className={`relative mt-1 ${hintClasses}`}>Pages available on your {limit}-page plan</p>
 
-      <div className="mt-auto pt-4">
+      <div className="relative mt-auto pt-4">
         <UsageBar used={used} cap={limit} />
         <div className="mt-3">
           <RemainingPill remaining={remaining} unit="page" />

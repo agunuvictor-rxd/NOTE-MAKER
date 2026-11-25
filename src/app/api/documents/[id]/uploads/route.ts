@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { invalidateUserCaches } from "@/server/cache";
 import { MAX_BATCH_SIZE, MAX_FILE_SIZE_BYTES } from "@/lib/config";
 
 export async function POST(
@@ -79,13 +80,16 @@ export async function POST(
       fileBuffers.push(buffer);
     }
 
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { id: session.userId },
-      select: { plan: true },
-    });
-
+    const { enforcePlanExpiry, activatePendingPlanAtUsageLimit } = await import(
+      "@/server/billing"
+    );
     const { getPagesLimit } = await import("@/lib/config");
-    const limit = getPagesLimit(user.plan);
+    await enforcePlanExpiry(session.userId);
+    const plan = await activatePendingPlanAtUsageLimit(
+      session.userId,
+      files.length
+    );
+    const limit = getPagesLimit(plan);
     const existingPages = await prisma.page.count({
       where: { documentId: id },
     });
@@ -146,38 +150,44 @@ export async function POST(
       )
     );
 
-    for (let i = 0; i < files.length; i++) {
-      const buffer = fileBuffers[i];
-      const ext = files[i].name.split(".").pop() ?? "jpg";
-      const storageKey = `pages/${id}/${pages[i].id}.${ext}`;
+    const uploadedKeys: string[] = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const buffer = fileBuffers[i];
+        const ext = files[i].name.split(".").pop() ?? "jpg";
+        const storageKey = `pages/${id}/${pages[i].id}.${ext}`;
 
-      const { putObject } = await import("@/server/storage/client");
-      await putObject(storageKey, buffer);
+        const { putObject } = await import("@/server/storage/client");
+        await putObject(storageKey, buffer);
+        uploadedKeys.push(storageKey);
 
-      await prisma.page.update({
-        where: { id: pages[i].id },
-        data: { imageKey: storageKey },
+        await prisma.page.update({
+          where: { id: pages[i].id },
+          data: { imageKey: storageKey },
+        });
+
+        await prisma.upload.update({
+          where: { id: uploads[i].id },
+          data: { status: "COMPLETE" },
+        });
+      }
+
+      await prisma.document.update({
+        where: { id },
+        data: { status: "UPLOADED" },
       });
-
-      await prisma.upload.update({
-        where: { id: uploads[i].id },
-        data: { status: "COMPLETE" },
+      await invalidateUserCaches(session.userId);
+    } catch (s3Err) {
+      const { deleteObject } = await import("@/server/storage/client");
+      await Promise.allSettled(uploadedKeys.map((key) => deleteObject(key)));
+      await prisma.page.deleteMany({
+        where: { id: { in: pages.map((p) => p.id) } },
       });
-    }
-
-    await prisma.document.update({
-      where: { id },
-      data: { status: "PROCESSING" },
-    });
-
-    const { getBoss, ensureWorkers } = await import("@/server/jobs/queue");
-    const { enqueueTranscribePage } = await import(
-      "@/server/jobs/transcribe-page"
-    );
-    await ensureWorkers();
-    const boss = getBoss();
-    for (const page of pages) {
-      await enqueueTranscribePage(boss, page.id, id);
+      await prisma.upload.deleteMany({
+        where: { id: { in: uploads.map((u) => u.id) } },
+      });
+      await invalidateUserCaches(session.userId);
+      throw s3Err;
     }
 
     return NextResponse.json(

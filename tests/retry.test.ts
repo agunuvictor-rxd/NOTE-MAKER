@@ -3,6 +3,10 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/server/db";
 import { cleanDatabase } from "./helpers";
 import { MANUAL_RETRY_MAX } from "@/lib/config";
+import {
+  RATE_LIMIT_TRANSCRIBE_MAX,
+  RATE_LIMIT_TRANSCRIBE_WINDOW_MS,
+} from "@/lib/config";
 
 vi.mock("@/server/auth", () => ({
   getServerSession: vi.fn(),
@@ -117,5 +121,31 @@ describe("POST /api/pages/[id]/retry (FR 14)", () => {
     expect(await prisma.pageRetryLog.count({ where: { pageId: page.id } })).toBe(
       MANUAL_RETRY_MAX
     );
+  });
+
+  it("blocks manual retries when the transcription rate limit is exceeded", async () => {
+    const { user, page } = await createUserWithFailedPage("rl@test.dev");
+    mockSession.mockResolvedValue({ userId: user.id });
+
+    const windowStart = new Date(
+      Math.floor(Date.now() / RATE_LIMIT_TRANSCRIBE_WINDOW_MS) *
+        RATE_LIMIT_TRANSCRIBE_WINDOW_MS
+    );
+    await prisma.rateLimitCounter.create({
+      data: {
+        scope: "transcribe",
+        key: user.id,
+        windowStart,
+        count: RATE_LIMIT_TRANSCRIBE_MAX,
+      },
+    });
+
+    const res = await callRetry(page.id);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBeTruthy();
+
+    // The page must not have been requeued.
+    const updated = await prisma.page.findUniqueOrThrow({ where: { id: page.id } });
+    expect(updated.status).toBe("FAILED");
   });
 });

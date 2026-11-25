@@ -32,7 +32,7 @@ export function VerifiedToast() {
 
   return (
     <div role="status" aria-live="polite" className="fixed right-4 top-4 z-50">
-      <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-600 px-4 py-3 text-sm text-white shadow-lg">
+      <div className="flex items-center gap-3 rounded-xl border border-success bg-success px-4 py-3 text-sm text-on-success shadow-lg">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -48,7 +48,7 @@ export function VerifiedToast() {
         <button
           onClick={() => setShow(false)}
           aria-label="Dismiss notification"
-          className="ml-2 rounded p-1 text-white/70 hover:text-white"
+          className="ml-2 rounded p-1 text-on-success/70 hover:text-on-success"
         >
           <svg
             viewBox="0 0 24 24"

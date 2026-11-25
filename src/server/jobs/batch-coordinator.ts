@@ -1,23 +1,36 @@
 import { prisma } from "@/server/db";
 
+const STALE_PROCESSING_MS = 15 * 60 * 1000;
+
 export async function checkDocumentCompletion(
   documentId: string
 ): Promise<void> {
-  const document = await prisma.document.findUniqueOrThrow({
-    where: { id: documentId },
-    include: { pages: { select: { status: true } } },
+  const staleCutoff = new Date(Date.now() - STALE_PROCESSING_MS);
+
+  await prisma.page.updateMany({
+    where: {
+      documentId,
+      status: "PROCESSING",
+      createdAt: { lt: staleCutoff },
+    },
+    data: { status: "FAILED" },
   });
 
-  const allProcessed = document.pages.every(
-    (p) => p.status === "COMPLETED" || p.status === "FAILED"
-  );
+  const remaining = await prisma.page.count({
+    where: {
+      documentId,
+      status: { notIn: ["COMPLETED", "FAILED"] },
+    },
+  });
 
-  if (!allProcessed) return;
+  if (remaining > 0) return;
 
-  const anyCompleted = document.pages.some((p) => p.status === "COMPLETED");
+  const anyCompleted = await prisma.page.count({
+    where: { documentId, status: "COMPLETED" },
+  });
 
-  await prisma.document.update({
-    where: { id: documentId },
-    data: { status: anyCompleted ? "READY_FOR_REVIEW" : "FAILED" },
+  await prisma.document.updateMany({
+    where: { id: documentId, status: { in: ["TRANSCRIBING", "PROCESSING"] } },
+    data: { status: anyCompleted > 0 ? "READY_FOR_REVIEW" : "FAILED" },
   });
 }

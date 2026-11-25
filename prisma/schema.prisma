@@ -22,12 +22,28 @@ model User {
   onboardingCompletedAt DateTime?
   dunningStartedAt      DateTime?
   dunningAttempt        Int?
+  billingCycle          BillingCycle?
+  subscriptionExpiresAt DateTime?
+  subscriptionCancelledAt DateTime?
   createdAt             DateTime   @default(now())
   documents             Document[]
   verifications         EmailVerification[]
   sessions              Session[]
   accounts              Account[]
   paymentLogs           PaymentLog[]
+  pendingPlanChange     PendingPlanChange?
+}
+
+model PendingPlanChange {
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan         PlanTier
+  billingCycle BillingCycle
+  amountMinor  Int
+  currency     String
+  txRef        String
+  createdAt    DateTime     @default(now())
 }
 
 model Account {
@@ -74,6 +90,11 @@ enum PlanTier {
   UNLIMITED
 }
 
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
 model Document {
   id          String       @id @default(cuid())
   userId      String
@@ -87,6 +108,8 @@ model Document {
 }
 
 enum DocStatus {
+  UPLOADED
+  TRANSCRIBING
   PROCESSING
   READY_FOR_REVIEW
   EXPORTED
@@ -115,6 +138,7 @@ model Page {
   order          Int
   imageKey       String       // object storage key for original image
   status         PageStatus   @default(QUEUED)
+  errorMessage   String?      @db.Text
   blocks         TextBlock[]
   assets         PageAsset[]
   createdAt      DateTime     @default(now())
@@ -183,6 +207,7 @@ enum PaymentLogSource {
   CHECKOUT_RETURN
   CHECKOUT_CREATED
   MANUAL_POLL
+  LOCAL_CANCEL
 }
 
 enum PaymentLogOutcome {
@@ -194,6 +219,7 @@ enum PaymentLogOutcome {
   USER_NOT_FOUND
   VERIFICATION_FAILED
   DUNNING_TRIGGERED
+  CANCELLED
 }
 
 enum PaymentVerificationStatus {
@@ -218,6 +244,7 @@ model PaymentLog {
   customerEmail            String?
   flutterwaveCustomerId    String?
   decidedPlan              PlanTier?
+  billingCycle             BillingCycle?
   previousPlan             PlanTier?
   rejectionReason          String?
   rawPayload               Json?
@@ -232,4 +259,42 @@ model PageRetryLog {
   id        String   @id @default(cuid())
   pageId    String
   createdAt DateTime @default(now())
+}
+
+model JobLog {
+  id           String       @id @default(cuid())
+  jobName      String       // "transcribe-page", "export-document"
+  pageId       String?
+  documentId   String?
+  userId       String?
+  status       JobLogStatus @default(ENQUEUED)
+  modelVersion String?      // AI model used for transcription
+  errorMessage String?      @db.Text
+  durationMs   Int?
+  createdAt    DateTime     @default(now())
+  completedAt  DateTime?
+
+  @@index([pageId])
+  @@index([documentId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+enum JobLogStatus {
+  ENQUEUED
+  STARTED
+  COMPLETED
+  FAILED
+}
+
+model RateLimitCounter {
+  id          String   @id @default(cuid())
+  scope       String   // e.g. "summarize", "transcribe", "provider:gemini"
+  key         String   // per-user id / provider name / ip
+  windowStart DateTime // start of the fixed window this counter belongs to
+  count       Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@unique([scope, key, windowStart])
+  @@index([scope, key])
 }

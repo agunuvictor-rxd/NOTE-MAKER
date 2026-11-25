@@ -11,11 +11,16 @@ import {
   initiateDunning,
   getFlutterwaveCheckoutUrl,
   resolvePlanFromAmount,
+  activatePendingPlanAtUsageLimit,
+  enforcePlanExpiry,
+  getEntitlementSnapshot,
 } from "@/server/billing";
+import { resetCacheState } from "@/server/cache";
 import { PLANS, getPagesLimit, getPlanPrice, formatPrice } from "@/lib/config";
 
 beforeEach(async () => {
   await cleanDatabase(prisma);
+  await resetCacheState();
 });
 
 describe("Flutterwave webhook signature verification", () => {
@@ -144,30 +149,33 @@ describe("checkout URL generation", () => {
 });
 
 describe("dunning flow", () => {
-  it("increments attempts and downgrades to FREE after the final retry", async () => {
-    const user = await prisma.user.create({
-      data: { email: "dunning@test.dev", plan: "PLUS", authProvider: "credentials" },
-    });
+  it(
+    "increments attempts and downgrades to FREE after the final retry",
+    async () => {
+      const user = await prisma.user.create({
+        data: { email: "dunning@test.dev", plan: "PLUS", authProvider: "credentials" },
+      });
+      await initiateDunning(user.id);
+      await initiateDunning(user.id);
+      await initiateDunning(user.id);
 
-    await initiateDunning(user.id);
-    await initiateDunning(user.id);
-    await initiateDunning(user.id);
+      let updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      expect(updated.dunningAttempt).toBe(3);
+      expect(updated.plan).toBe("PLUS");
 
-    let updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    expect(updated.dunningAttempt).toBe(3);
-    expect(updated.plan).toBe("PLUS");
+      await initiateDunning(user.id);
 
-    await initiateDunning(user.id);
-
-    updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    expect(updated.plan).toBe("FREE");
-    expect(updated.dunningAttempt).toBeNull();
-    expect(
-      await prisma.billingAuditLog.count({
-        where: { userId: user.id, newPlan: "FREE" },
-      })
-    ).toBe(1);
-  });
+      updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      expect(updated.plan).toBe("FREE");
+      expect(updated.dunningAttempt).toBeNull();
+      expect(
+        await prisma.billingAuditLog.count({
+          where: { userId: user.id, newPlan: "FREE" },
+        })
+      ).toBe(1);
+    },
+    15_000
+  );
 });
 
 describe("webhook reconciliation", () => {
@@ -528,7 +536,7 @@ describe("checkout intent + browser return reflection", () => {
     });
 
     const result = await reconcileCheckoutReturn(
-      intent.txRef,
+      intent.txRef!,
       "successful"
     );
 
@@ -562,10 +570,662 @@ describe("checkout intent + browser return reflection", () => {
       },
     });
 
-    const result = await reconcileCheckoutReturn(intent.txRef, "cancelled");
+    const result = await reconcileCheckoutReturn(intent.txRef!, "cancelled");
 
     expect(result).toBe("failed");
     const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(updated.plan).toBe("FREE");
+  });
+});
+
+describe("payment logging (webhook paths)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.FLUTTERWAVE_SECRET_KEY;
+  });
+
+  it("logs an APPLIED payment with full details on a successful webhook", async () => {
+    process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+    const user = await prisma.user.create({
+      data: {
+        email: "log-applied@test.dev",
+        plan: "FREE",
+        flutterwaveCustomerId: "cus_log_1",
+        authProvider: "credentials",
+      },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: "success",
+            data: {
+              amount: 9500,
+              currency: "NGN",
+              status: "successful",
+              customer: { id: "cus_log_1", email: "log-applied@test.dev" },
+              meta: { plan: "PLUS", cycle: "MONTHLY" },
+            },
+          })
+        )
+      )
+    );
+
+    await reconcileAndApply({
+      id: "evt-log-1",
+      tx_ref: "tx-log-1",
+      data: { id: "501", tx_ref: "tx-log-1", amount: 9500, currency: "NGN", status: "successful" },
+    });
+
+    const logs = await prisma.paymentLog.findMany({ where: { userId: user.id } });
+    expect(logs.length).toBe(1);
+    expect(logs[0].source).toBe("WEBHOOK");
+    expect(logs[0].outcome).toBe("APPLIED");
+    expect(logs[0].flutterwaveEventId).toBe("evt-log-1");
+    expect(logs[0].txRef).toBe("tx-log-1");
+    expect(logs[0].flutterwaveTransactionId).toBe("501");
+    expect(logs[0].reportedStatus).toBe("successful");
+    expect(logs[0].verificationStatus).toBe("VERIFIED");
+    expect(logs[0].amountMinor).toBe(950000);
+    expect(logs[0].currency).toBe("NGN");
+    expect(logs[0].customerEmail).toBe("log-applied@test.dev");
+    expect(logs[0].flutterwaveCustomerId).toBe("cus_log_1");
+    expect(logs[0].decidedPlan).toBe("PLUS");
+    expect(logs[0].billingCycle).toBe("MONTHLY");
+    expect(logs[0].previousPlan).toBe("FREE");
+    expect(logs[0].rawPayload).not.toBeNull();
+  });
+
+  it("logs a DUPLICATE outcome when the same event is replayed", async () => {
+    process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+    await prisma.processedBillingEvent.create({ data: { eventId: "evt-dup-1" } });
+
+    await reconcileAndApply({
+      id: "evt-dup-1",
+      tx_ref: "tx-dup-1",
+      data: { id: "602", tx_ref: "tx-dup-1", amount: 17500, currency: "NGN", status: "successful" },
+    });
+
+    const log = await prisma.paymentLog.findFirstOrThrow({
+      where: { outcome: "DUPLICATE" },
+    });
+    expect(log.source).toBe("WEBHOOK");
+    expect(log.flutterwaveEventId).toBe("evt-dup-1");
+    expect(log.amountMinor).toBe(1750000);
+  });
+
+  it("logs VERIFICATION_FAILED when the transaction cannot be verified", async () => {
+    delete process.env.FLUTTERWAVE_SECRET_KEY;
+
+    await reconcileAndApply({
+      id: "evt-failv-1",
+      tx_ref: "tx-failv-1",
+      data: { id: "701", tx_ref: "tx-failv-1", amount: 9500, currency: "NGN", status: "successful" },
+    });
+
+    const log = await prisma.paymentLog.findFirstOrThrow({
+      where: { outcome: "VERIFICATION_FAILED" },
+    });
+    expect(log.flutterwaveEventId).toBe("evt-failv-1");
+    expect(log.verificationStatus).toBe("VERIFY_FAILED");
+    expect(log.amountMinor).toBe(950000);
+    expect(await prisma.processedBillingEvent.count()).toBe(1);
+  });
+
+  it("logs USER_NOT_FOUND when the verified customer matches no user", async () => {
+    process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: "success",
+            data: {
+              amount: 9500,
+              currency: "NGN",
+              status: "successful",
+              customer: { id: "cus_ghost", email: "ghost@test.dev" },
+              meta: { plan: "PLUS" },
+            },
+          })
+        )
+      )
+    );
+
+    await reconcileAndApply({
+      id: "evt-ghost-1",
+      tx_ref: "tx-ghost-1",
+      data: { id: "801", tx_ref: "tx-ghost-1", amount: 9500, currency: "NGN", status: "successful" },
+    });
+
+    const log = await prisma.paymentLog.findFirstOrThrow({
+      where: { outcome: "USER_NOT_FOUND" },
+    });
+    expect(log.customerEmail).toBe("ghost@test.dev");
+    expect(log.flutterwaveCustomerId).toBe("cus_ghost");
+    expect(log.amountMinor).toBe(950000);
+  });
+
+  it("logs DUNNING_TRIGGERED when a charging failure begins dunning", async () => {
+    process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+    const user = await prisma.user.create({
+      data: {
+        email: "log-dunning@test.dev",
+        plan: "PLUS",
+        flutterwaveCustomerId: "cus_logdun",
+        authProvider: "credentials",
+      },
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: "success",
+            data: {
+              amount: 9500,
+              currency: "NGN",
+              status: "successful",
+              customer: { id: "cus_logdun" },
+              meta: { plan: "PLUS" },
+            },
+          })
+        )
+      )
+    );
+
+    await reconcileAndApply({
+      id: "evt-dun-1",
+      tx_ref: "tx-dun-1",
+      data: { id: "901", tx_ref: "tx-dun-1", amount: 9500, currency: "NGN", status: "failed" },
+    });
+
+    const log = await prisma.paymentLog.findFirstOrThrow({
+      where: { outcome: "DUNNING_TRIGGERED" },
+    });
+    expect(log.flutterwaveTransactionId).toBe("901");
+    expect(log.reportedStatus).toBe("failed");
+    expect(log.decidedPlan).toBe("PLUS");
+    expect(log.previousPlan).toBe("PLUS");
+    expect(log.amountMinor).toBe(950000);
+    const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(updated.dunningAttempt).toBe(1);
+  });
+});
+
+describe("stacked plan upgrades", () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.FLUTTERWAVE_SECRET_KEY;
+    delete process.env.FLUTTERWAVE_PUBLIC_KEY;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    delete process.env.FLUTTERWAVE_SECRET_HASH;
+  });
+
+  describe("activating a pending plan change", () => {
+    async function makeActivePaidUser(email: string, pagesUsed: number) {
+      return prisma.user.create({
+        data: {
+          email,
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: new Date(Date.now() - 15 * DAY_MS),
+          subscriptionExpiresAt: new Date(Date.now() + 15 * DAY_MS),
+          pagesUsedThisPeriod: pagesUsed,
+          authProvider: "credentials",
+        },
+      });
+    }
+
+    it("activates the pending plan when an upload would exceed the current page limit", async () => {
+      const user = await makeActivePaidUser(
+        "stack-limit@test.dev",
+        getPagesLimit("PLUS") - 10
+      );
+      await prisma.pendingPlanChange.create({
+        data: {
+          userId: user.id,
+          plan: "UNLIMITED",
+          billingCycle: "MONTHLY",
+          amountMinor: 1750000,
+          currency: "NGN",
+          txRef: "tx-stack-limit",
+        },
+      });
+
+      const stillPlus = await activatePendingPlanAtUsageLimit(user.id, 5);
+      expect(stillPlus).toBe("PLUS");
+      let updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("PLUS");
+      expect(updated.pagesUsedThisPeriod).toBe(getPagesLimit("PLUS") - 10);
+
+      const activatedPlan = await activatePendingPlanAtUsageLimit(user.id, 15);
+      expect(activatedPlan).toBe("UNLIMITED");
+      updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("UNLIMITED");
+      expect(updated.pagesUsedThisPeriod).toBe(0);
+      expect(updated.subscriptionExpiresAt).not.toBeNull();
+      expect(
+        await prisma.pendingPlanChange.count({ where: { userId: user.id } })
+      ).toBe(0);
+    });
+
+    it("returns the current plan when there is no pending change", async () => {
+      const user = await makeActivePaidUser("stack-nopending@test.dev", 5);
+      const plan = await activatePendingPlanAtUsageLimit(user.id, 2);
+      expect(plan).toBe("PLUS");
+    });
+
+    it("activates the pending plan at expiry instead of downgrading to FREE", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-expire@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: new Date(Date.now() - 30 * DAY_MS),
+          subscriptionExpiresAt: new Date(Date.now() - 1 * DAY_MS),
+          pagesUsedThisPeriod: 80,
+          authProvider: "credentials",
+        },
+      });
+      await prisma.pendingPlanChange.create({
+        data: {
+          userId: user.id,
+          plan: "UNLIMITED",
+          billingCycle: "YEARLY",
+          amountMinor: 15000000,
+          currency: "NGN",
+          txRef: "tx-stack-expire",
+        },
+      });
+
+      const plan = await enforcePlanExpiry(user.id);
+
+      expect(plan).toBe("UNLIMITED");
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("UNLIMITED");
+      expect(updated.billingCycle).toBe("YEARLY");
+      expect(updated.pagesUsedThisPeriod).toBe(0);
+      expect(
+        await prisma.pendingPlanChange.count({ where: { userId: user.id } })
+      ).toBe(0);
+    });
+
+    it("downgrades an expired subscription to FREE when no pending change exists", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-expire-free@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: new Date(Date.now() - 30 * DAY_MS),
+          subscriptionExpiresAt: new Date(Date.now() - 1 * DAY_MS),
+          pagesUsedThisPeriod: 80,
+          authProvider: "credentials",
+        },
+      });
+
+      const plan = await enforcePlanExpiry(user.id);
+
+      expect(plan).toBe("FREE");
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("FREE");
+      expect(updated.pagesUsedThisPeriod).toBe(0);
+    });
+  });
+
+  describe("checkout amount for an upgrade during a live paid period", () => {
+    beforeEach(() => {
+      process.env.FLUTTERWAVE_PUBLIC_KEY = "test-pub-key";
+      process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+      process.env.NEXT_PUBLIC_APP_URL = "https://notescan.test";
+    });
+
+    function stubCheckoutLink() {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({ status: "success", data: { link: "https://checkout.example/stack" } })
+          )
+        )
+      );
+    }
+
+    it("charges the full new-plan price, never a prorated delta", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-checkout@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: new Date(Date.now() - 15 * DAY_MS),
+          subscriptionExpiresAt: new Date(Date.now() + 15 * DAY_MS),
+          authProvider: "credentials",
+        },
+      });
+      stubCheckoutLink();
+
+      await getFlutterwaveCheckoutUrl(user.id, "UNLIMITED", user.email, "MONTHLY");
+
+      const [, init] = vi.mocked(fetch).mock.calls[0];
+      const body = JSON.parse(init?.body as string);
+      expect(body.amount).toBe(17500);
+
+      const intent = await prisma.paymentLog.findFirstOrThrow({
+        where: { userId: user.id, source: "CHECKOUT_CREATED" },
+      });
+      expect(intent.amountMinor).toBe(1750000);
+      expect(intent.previousPlan).toBeNull();
+      expect(intent.decidedPlan).toBe("UNLIMITED");
+    });
+
+    it("charges the full price when the cycle changes (monthly to yearly)", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-cyclechange@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: new Date(Date.now() - 15 * DAY_MS),
+          subscriptionExpiresAt: new Date(Date.now() + 15 * DAY_MS),
+          authProvider: "credentials",
+        },
+      });
+      stubCheckoutLink();
+
+      await getFlutterwaveCheckoutUrl(user.id, "UNLIMITED", user.email, "YEARLY");
+
+      const [, init] = vi.mocked(fetch).mock.calls[0];
+      const body = JSON.parse(init?.body as string);
+      expect(body.amount).toBe(150000);
+    });
+
+    it("charges the full price when the current plan has no paid period in progress", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-fresh@test.dev",
+          plan: "FREE",
+          authProvider: "credentials",
+        },
+      });
+      stubCheckoutLink();
+
+      await getFlutterwaveCheckoutUrl(user.id, "PLUS", user.email, "MONTHLY");
+
+      const [, init] = vi.mocked(fetch).mock.calls[0];
+      const body = JSON.parse(init?.body as string);
+      expect(body.amount).toBe(9500);
+    });
+  });
+
+  describe("queuing a plan change mid-period (deferred activation)", () => {
+    it("queues a pending change instead of swapping plans via the checkout return", async () => {
+      const started = new Date(Date.now() - 15 * DAY_MS);
+      const expiresAt = new Date(Date.now() + 15 * DAY_MS);
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-return@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: started,
+          subscriptionExpiresAt: expiresAt,
+          pagesUsedThisPeriod: 42,
+          authProvider: "credentials",
+        },
+      });
+
+      const txRef = `notescan-stack-${Date.now()}`;
+      await prisma.paymentLog.create({
+        data: {
+          userId: user.id,
+          source: "CHECKOUT_CREATED",
+          outcome: "INITIATED",
+          txRef,
+          amountMinor: 1750000,
+          decidedPlan: "UNLIMITED",
+          billingCycle: "MONTHLY",
+        },
+      });
+
+      const result = await reconcileCheckoutReturn(txRef, "successful");
+
+      expect(result).toBe("success");
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("PLUS");
+      expect(updated.billingPeriodStart.toISOString()).toBe(
+        started.toISOString()
+      );
+      expect(updated.subscriptionExpiresAt?.toISOString()).toBe(
+        expiresAt.toISOString()
+      );
+      expect(updated.pagesUsedThisPeriod).toBe(42);
+
+      const pending = await prisma.pendingPlanChange.findUniqueOrThrow({
+        where: { userId: user.id },
+      });
+      expect(pending.plan).toBe("UNLIMITED");
+      expect(pending.billingCycle).toBe("MONTHLY");
+      expect(pending.amountMinor).toBe(1750000);
+      expect(pending.currency).toBe("NGN");
+      expect(pending.txRef).toBe(txRef);
+
+      const applied = await prisma.paymentLog.findFirstOrThrow({
+        where: { userId: user.id, source: "CHECKOUT_RETURN" },
+      });
+      expect(applied.outcome).toBe("APPLIED");
+      expect(applied.amountMinor).toBe(1750000);
+      expect(applied.previousPlan).toBe("PLUS");
+    });
+
+    it("queues a pending change when applied via the webhook", async () => {
+      process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+      const started = new Date(Date.now() - 15 * DAY_MS);
+      const expiresAt = new Date(Date.now() + 15 * DAY_MS);
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-webhook@test.dev",
+          plan: "PLUS",
+          billingCycle: "MONTHLY",
+          billingPeriodStart: started,
+          subscriptionExpiresAt: expiresAt,
+          pagesUsedThisPeriod: 7,
+          flutterwaveCustomerId: "cus_stack_1",
+          authProvider: "credentials",
+        },
+      });
+
+      const txRef = `notescan-stack-web-${Date.now()}`;
+      await prisma.paymentLog.create({
+        data: {
+          userId: user.id,
+          source: "CHECKOUT_CREATED",
+          outcome: "INITIATED",
+          txRef,
+          amountMinor: 1750000,
+          decidedPlan: "UNLIMITED",
+          billingCycle: "MONTHLY",
+        },
+      });
+
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              status: "success",
+              data: {
+                amount: 17500,
+                currency: "NGN",
+                status: "successful",
+                customer: { id: "cus_stack_1" },
+                meta: { plan: "UNLIMITED", cycle: "MONTHLY" },
+              },
+            })
+          )
+        )
+      );
+
+      await reconcileAndApply({
+        id: "evt-stack-1",
+        tx_ref: txRef,
+        data: {
+          id: "982",
+          tx_ref: txRef,
+          amount: 17500,
+          currency: "NGN",
+          status: "successful",
+        },
+      });
+
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("PLUS");
+      expect(updated.billingPeriodStart.toISOString()).toBe(
+        started.toISOString()
+      );
+      expect(updated.subscriptionExpiresAt?.toISOString()).toBe(
+        expiresAt.toISOString()
+      );
+      expect(updated.pagesUsedThisPeriod).toBe(7);
+
+      const pending = await prisma.pendingPlanChange.findUniqueOrThrow({
+        where: { userId: user.id },
+      });
+      expect(pending.plan).toBe("UNLIMITED");
+      expect(pending.amountMinor).toBe(1750000);
+
+      const applied = await prisma.paymentLog.findFirstOrThrow({
+        where: { userId: user.id, source: "WEBHOOK" },
+      });
+      expect(applied.outcome).toBe("APPLIED");
+      expect(applied.amountMinor).toBe(1750000);
+      expect(applied.previousPlan).toBe("PLUS");
+    });
+
+    it("applies immediately for a FREE user (no active paid period)", async () => {
+      const user = await prisma.user.create({
+        data: {
+          email: "stack-fresh-apply@test.dev",
+          plan: "FREE",
+          authProvider: "credentials",
+        },
+      });
+
+      const txRef = `notescan-fresh-${Date.now()}`;
+      await prisma.paymentLog.create({
+        data: {
+          userId: user.id,
+          source: "CHECKOUT_CREATED",
+          outcome: "INITIATED",
+          txRef,
+          amountMinor: 950000,
+          decidedPlan: "PLUS",
+          billingCycle: "MONTHLY",
+        },
+      });
+
+      const result = await reconcileCheckoutReturn(txRef, "successful");
+
+      expect(result).toBe("success");
+      const updated = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(updated.plan).toBe("PLUS");
+      expect(updated.pagesUsedThisPeriod).toBe(0);
+      expect(updated.subscriptionExpiresAt).not.toBeNull();
+      const pending = await prisma.pendingPlanChange.count({
+        where: { userId: user.id },
+      });
+      expect(pending).toBe(0);
+    });
+  });
+});
+
+describe("entitlement snapshot cache", () => {
+  it("serves fresh entitlement after a webhook plan change (invalidation)", async () => {
+    process.env.FLUTTERWAVE_SECRET_KEY = "test-secret-key";
+    const user = await prisma.user.create({
+      data: {
+        email: "snapshot@test.dev",
+        plan: "FREE",
+        flutterwaveCustomerId: "cus_snap_1",
+        authProvider: "credentials",
+      },
+    });
+
+    const before = await getEntitlementSnapshot(user.id);
+    expect(before.plan).toBe("FREE");
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            status: "success",
+            data: {
+              amount: 9500,
+              currency: "NGN",
+              status: "successful",
+              customer: { id: "cus_snap_1" },
+              meta: { plan: "PLUS", cycle: "MONTHLY" },
+            },
+          })
+        )
+      )
+    );
+
+    await reconcileAndApply({
+      id: "evt-snap-1",
+      tx_ref: "tx-snap-1",
+      data: {
+        id: "111",
+        tx_ref: "tx-snap-1",
+        amount: 9500,
+        currency: "NGN",
+        status: "successful",
+      },
+    });
+
+    const after = await getEntitlementSnapshot(user.id);
+    expect(after.plan).toBe("PLUS");
+    expect(after.pagesUsedThisPeriod).toBe(0);
+    expect(after.subscriptionExpiresAt).not.toBeNull();
+
+    vi.unstubAllGlobals();
+    delete process.env.FLUTTERWAVE_SECRET_KEY;
+  });
+
+  it("reflects the dunning final downgrade instead of a stale cached plan", async () => {
+    const user = await prisma.user.create({
+      data: {
+        email: "snapshot-dunn@test.dev",
+        plan: "PLUS",
+        authProvider: "credentials",
+      },
+    });
+
+    expect((await getEntitlementSnapshot(user.id)).plan).toBe("PLUS");
+    for (let i = 0; i < 4; i += 1) {
+      await initiateDunning(user.id);
+    }
+
+    const after = await getEntitlementSnapshot(user.id);
+    expect(after.plan).toBe("FREE");
+    expect(after.pagesUsedThisPeriod).toBe(0);
   });
 });

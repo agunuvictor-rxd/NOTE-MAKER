@@ -1,21 +1,27 @@
-version: '3.8'
+name: notescan
 
 services:
   postgres:
     image: postgres:15-alpine
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: notescan
       POSTGRES_PASSWORD: notescanpassword
       POSTGRES_DB: notescan_db
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notescan -d notescan_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
   minio:
     image: minio/minio:latest
-    restart: always
+    restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -32,11 +38,56 @@ services:
       - minio
     entrypoint: >
       /bin/sh -c "
+      set -e;
       until mc alias set local http://minio:9000 minioadmin minioadmin; do sleep 2; done;
       mc mb --ignore-existing local/notescan-uploads;
       exit 0;
       "
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+
+  migrate:
+    build:
+      context: .
+      target: deps
+    environment:
+      DATABASE_URL: postgresql://notescan:notescanpassword@postgres:5432/notescan_db?schema=public
+    command: npx prisma migrate deploy
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://notescan:notescanpassword@postgres:5432/notescan_db?schema=public
+      S3_ENDPOINT: http://minio:9000
+      CACHE_REDIS_URL: redis://redis:6379
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   minio_data:
+  redis_data:

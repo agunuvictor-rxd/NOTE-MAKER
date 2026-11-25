@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { invalidateUserCaches } from "@/server/cache";
 import { deleteObject } from "@/server/storage/client";
 
 export async function GET(
@@ -84,6 +85,7 @@ export async function DELETE(
     );
 
     await prisma.document.delete({ where: { id } });
+    await invalidateUserCaches(session.userId);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

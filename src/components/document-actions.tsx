@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useUploadDrawer } from "@/components/upload-drawer";
 
 const VARIANT_CLASSES: Record<"primary" | "inverse", string> = {
@@ -27,39 +26,6 @@ export function OpenUploadButton({
       className={`${VARIANT_CLASSES[variant]} ${className}`}
     >
       {label}
-    </button>
-  );
-}
-
-export function DocumentActionButton({
-  documentId,
-  hasUploadedNotes,
-}: {
-  documentId: string;
-  hasUploadedNotes: boolean;
-}) {
-  const router = useRouter();
-  const { openUploadDrawer } = useUploadDrawer();
-
-  if (hasUploadedNotes) {
-    return (
-      <button
-        type="button"
-        onClick={() => router.push(`/documents/${documentId}`)}
-        className="min-h-11 rounded-md border border-primary px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        Continue
-      </button>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => openUploadDrawer()}
-      className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:text-primary-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      Upload notes
     </button>
   );
 }

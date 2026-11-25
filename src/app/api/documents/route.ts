@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { invalidateUserCaches } from "@/server/cache";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession();
@@ -69,13 +70,16 @@ export async function POST(req: NextRequest) {
       fileBuffers.push(buffer);
     }
 
-    const user = await prisma.user.findUniqueOrThrow({
-      where: { id: session.userId },
-      select: { plan: true },
-    });
-
+    const { enforcePlanExpiry, activatePendingPlanAtUsageLimit } = await import(
+      "@/server/billing"
+    );
     const { getPagesLimit } = await import("@/lib/config");
-    const limit = getPagesLimit(user.plan);
+    await enforcePlanExpiry(session.userId);
+    const plan = await activatePendingPlanAtUsageLimit(
+      session.userId,
+      files.length
+    );
+    const limit = getPagesLimit(plan);
 
     if (files.length > limit) {
       return NextResponse.json(
@@ -90,7 +94,7 @@ export async function POST(req: NextRequest) {
       data: {
         userId: session.userId,
         title: title.trim(),
-        status: "PROCESSING",
+        status: "UPLOADED",
         uploads: {
           create: files.map((f) => ({
             originalName: f.name,
@@ -108,52 +112,56 @@ export async function POST(req: NextRequest) {
       include: { pages: true, uploads: true },
     });
 
-    for (let i = 0; i < files.length; i++) {
-      const buffer = fileBuffers[i];
-      const ext = files[i].name.split(".").pop() ?? "jpg";
-      const storageKey = `pages/${document.id}/${document.pages[i].id}.${ext}`;
+    const uploadedKeys: string[] = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const buffer = fileBuffers[i];
+        const ext = files[i].name.split(".").pop() ?? "jpg";
+        const storageKey = `pages/${document.id}/${document.pages[i].id}.${ext}`;
 
-      const { putObject } = await import("@/server/storage/client");
-      await putObject(storageKey, buffer);
+        const { putObject } = await import("@/server/storage/client");
+        await putObject(storageKey, buffer);
+        uploadedKeys.push(storageKey);
 
-      await prisma.page.update({
-        where: { id: document.pages[i].id },
-        data: { imageKey: storageKey },
-      });
+        await prisma.page.update({
+          where: { id: document.pages[i].id },
+          data: { imageKey: storageKey },
+        });
 
-      await prisma.upload.update({
-        where: { id: document.uploads[i].id },
-        data: { status: "COMPLETE" },
-      });
-    }
+        await prisma.upload.update({
+          where: { id: document.uploads[i].id },
+          data: { status: "COMPLETE" },
+        });
+      }
 
-    const pagesUpdated = await prisma.user.updateMany({
-      where: {
-        id: session.userId,
-        pagesUsedThisPeriod: { lte: limit - files.length },
-      },
-      data: {
-        pagesUsedThisPeriod: { increment: files.length },
-      },
-    });
-
-    if (pagesUpdated.count === 0) {
-      return NextResponse.json(
-        {
-          error: `This upload would exceed your monthly page limit (${limit} pages)`,
+      const pagesUpdated = await prisma.user.updateMany({
+        where: {
+          id: session.userId,
+          pagesUsedThisPeriod: { lte: limit - files.length },
         },
-        { status: 403 }
-      );
+        data: {
+          pagesUsedThisPeriod: { increment: files.length },
+        },
+      });
+
+      if (pagesUpdated.count === 0) {
+        return NextResponse.json(
+          {
+            error: `This upload would exceed your monthly page limit (${limit} pages)`,
+          },
+          { status: 403 }
+        );
+      }
+
+    } catch (s3Err) {
+      const { deleteObject } = await import("@/server/storage/client");
+      await Promise.allSettled(uploadedKeys.map((key) => deleteObject(key)));
+      await prisma.document.delete({ where: { id: document.id } });
+      await invalidateUserCaches(session.userId);
+      throw s3Err;
     }
 
-    const { getBoss, ensureWorkers } = await import("@/server/jobs/queue");
-    const { enqueueTranscribePage } = await import("@/server/jobs/transcribe-page");
-    await ensureWorkers();
-    const boss = getBoss();
-    for (const page of document.pages) {
-      await enqueueTranscribePage(boss, page.id, document.id);
-    }
-
+    await invalidateUserCaches(session.userId);
     return NextResponse.json({ documentId: document.id }, { status: 201 });
   } catch (err) {
     console.error("POST /api/documents failed", err);

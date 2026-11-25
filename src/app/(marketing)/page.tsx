@@ -3,124 +3,322 @@
 import Link from "next/link";
 import { PLANS, formatPrice } from "@/lib/config";
 
+const featureIcons = {
+  bolt: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+      <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H13L13 2z" strokeLinejoin="round" />
+    </svg>
+  ),
+  brain: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+      <path d="M12 3a4 4 0 0 0-4 4 3.5 3.5 0 0 0-3.5 3.5c0 .7.2 1.35.55 1.9A3.5 3.5 0 0 0 7.5 19a3.5 3.5 0 0 0 3.5 2h2a3.5 3.5 0 0 0 3.5-2 3.5 3.5 0 0 0 2.45-1.6c.35-.55.55-1.2.55-1.9A3.5 3.5 0 0 0 16 7a4 4 0 0 0-4-4z" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 8v8M9 10h6" strokeLinecap="round" />
+    </svg>
+  ),
+  layers: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+      <path d="m12 2 9 5-9 5-9-5 9-5z" strokeLinejoin="round" />
+      <path d="m3 12 9 5 9-5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m3 16.5 9 5 9-5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+} as const;
+
+function PreviewCard() {
+  return (
+    <div className="relative mx-auto w-full max-w-md">
+      <div className="pointer-events-none absolute -inset-x-8 top-6 h-40 rounded-full bg-primary/30 blur-3xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-3xl border border-outline-variant bg-surface shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-2xl">
+        <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-low px-4 py-3">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-on-surface-variant">
+            <span className="h-2 w-2 rounded-full bg-tertiary" aria-hidden="true" />
+            <span>Preview</span>
+          </div>
+          <span className="rounded-full bg-primary-container px-2.5 py-0.5 text-[10px] font-semibold text-on-primary-container">
+            NoteScan · OCR+AI
+          </span>
+        </div>
+        <div className="bg-surface-container-low p-4 sm:p-6">
+          <div className="mx-auto max-w-sm rounded-2xl border border-outline-variant bg-surface shadow-sm px-5 py-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex -space-x-1">
+                <span className="h-6 w-6 rounded-full bg-primary" aria-hidden="true" />
+                <span className="h-6 w-6 rounded-full bg-secondary" aria-hidden="true" />
+                <span className="h-6 w-6 rounded-full bg-tertiary" aria-hidden="true" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="h-2 w-24 rounded-full bg-surface-variant" />
+                <div className="h-1.5 w-16 rounded-full bg-surface-variant" />
+              </div>
+            </div>
+            <div className="mb-2 space-y-2">
+              <div className="h-2.5 w-full rounded-full bg-primary/25" />
+              <div className="h-2.5 w-5/6 rounded-full bg-surface-variant" />
+              <div className="h-2.5 w-4/6 rounded-full bg-surface-variant" />
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {[
+                { label: "Heading", icon: "H", color: "bg-primary/15 text-primary" },
+                { label: "List", icon: "⁃", color: "bg-secondary/15 text-secondary" },
+                { label: "OCR", icon: "Aa", color: "bg-tertiary/15 text-tertiary" },
+              ].map((t) => (
+                <span key={t.label} className={`inline-flex items-center justify-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold ${t.color}`}>
+                  <span className="text-[11px] leading-none">{t.icon}</span>
+                  {t.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 text-center text-xs text-on-surface-variant">
+        Smart reconstruction of your notes: headings, lists, tables and paragraphs.
+      </p>
+    </div>
+  );
+}
+
 function HomeContent() {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pt-6 pb-4 sm:px-6 sm:pt-10 sm:pb-6">
-        <div
-          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary-light to-[#8b3fd6] px-6 py-14 text-center sm:rounded-3xl sm:px-12 sm:py-20 md:px-16 md:py-28"
-        >
-          <div className="pointer-events-none absolute inset-0 opacity-[0.07]">
-            <div className="absolute -left-20 -top-20 h-48 w-48 rounded-full bg-white sm:h-72 sm:w-72" />
-            <div className="absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-white sm:h-80 sm:w-80" />
-            <div className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white sm:h-48 sm:w-48" />
-          </div>
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-16 top-24 h-64 w-64 rounded-full bg-tertiary/20 blur-3xl" aria-hidden="true" />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 pb-14 pt-6 sm:px-6 lg:flex-row lg:items-center lg:gap-16 lg:px-14 lg:pb-28 lg:pt-16">
+          <div className="flex w-full flex-1 flex-col gap-5">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-[11px] font-medium text-on-surface-variant shadow-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-tertiary" aria-hidden="true" />
+              Convert, organize and study with AI
+            </span>
 
-          <div className="relative z-10">
-            <h1
-              className="mb-4 text-on-primary sm:mb-5"
-              style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", fontWeight: 500, letterSpacing: "-0.14rem", lineHeight: "1.25" }}
-            >
-              Your notes, typed.
-            </h1>
-            <p
-              className="mx-auto mb-8 max-w-md px-2 text-on-primary/80 sm:mb-10 sm:max-w-xl"
-              style={{ fontSize: "clamp(0.95rem, 2vw, 1.125rem)", lineHeight: "1.6" }}
-            >
-              Upload photos of handwritten notes and get back clean, editable
-              documents in seconds.
-            </p>
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+            <div className="space-y-3">
+              <h1
+                className="text-left leading-tight tracking-tight text-on-surface"
+                style={{ fontSize: "clamp(1.5rem, 5vw, 3rem)", fontWeight: 800 }}
+              >
+                Your handwritten notes,{" "}
+                <span className="bg-gradient-to-r from-primary via-[#8b3fd6] to-secondary bg-clip-text text-transparent">
+                  typed
+                </span>{" "}
+                in seconds.
+              </h1>
+              <p
+                className="max-w-xl text-on-surface-variant"
+                style={{ fontSize: "clamp(0.95rem, 2vw, 1.125rem)", lineHeight: "1.6" }}
+              >
+                NoteScan turns photos of handwritten notes into clean, structured,
+                editable documents — with accurate AI transcription, headings, lists
+                and embedded diagrams.
+              </p>
+            </div>
+
+            <div className="mt-1 flex flex-wrap items-center gap-3">
               <Link
                 href="/register"
-                className="w-full rounded-xl bg-on-primary px-8 py-3.5 text-base font-semibold text-primary shadow-lg transition-colors hover:bg-white sm:w-auto"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-7 py-3 text-base font-semibold text-on-primary shadow-lg shadow-primary/30 transition-all hover:bg-primary-light hover:shadow-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                Get Started Free
+                Get started free
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </Link>
-              <button
-                type="button"
-                onClick={() => document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" })}
-                className="w-full rounded-xl border border-white/30 bg-white/10 px-8 py-3.5 text-base font-semibold text-on-primary backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
+              <Link
+                href="/ai"
+                className="inline-flex min-h-12 items-center rounded-xl border border-outline-variant bg-surface-container-lowest px-6 py-3 text-sm font-medium text-on-surface transition-colors hover:bg-surface-dim hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                View Pricing
-              </button>
+                Explore the AI Center
+              </Link>
             </div>
-            <p className="mt-6 text-sm text-on-primary/70">
-              Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-on-primary underline underline-offset-2 hover:text-white">
-                Sign in
-              </Link>
+
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-[11px] text-on-surface-variant">
+              <div className="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-success" aria-hidden="true">
+                  <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Fast &amp; secure conversion
+              </div>
+              <div className="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-success" aria-hidden="true">
+                  <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Preserves tables &amp; sections
+              </div>
+              <div className="flex items-center gap-2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-success" aria-hidden="true">
+                  <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Understands your notes with AI
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full flex-1">
+            <PreviewCard />
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="relative border-t border-outline-variant bg-surface-container-lowest py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2
+                className="text-on-surface"
+                style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600 }}
+              >
+                Designed for students, creators and professionals
+              </h2>
+              <p className="mt-1 max-w-xl text-sm text-on-surface-variant">
+                NoteScan combines advanced OCR with AI to always give you the best
+                possible result.
+              </p>
+            </div>
+            <a href="/pricing" className="group inline-flex items-center gap-1 text-xs font-medium text-primary transition-colors hover:text-primary-light">
+              See plans
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+          </div>
+
+          <div className="mb-8 grid grid-cols-2 gap-3 rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm sm:grid-cols-4 sm:p-6">
+            {[
+              { value: "3+", label: "AI capabilities" },
+              { value: ".docx", label: "Editable exports" },
+              { value: "100%", label: "Server-side, private" },
+              { value: "24/7", label: "Study anytime" },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-2xl font-bold text-transparent sm:text-3xl">
+                  {stat.value}
+                </p>
+                <p className="mt-1 text-xs text-on-surface-variant">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <div className="group rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
+              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
+                {featureIcons.bolt}
+              </div>
+              <h3 className="mb-1.5 text-base font-semibold text-on-surface">
+                Accurate handwriting conversion
+              </h3>
+              <p className="text-sm leading-relaxed text-on-surface-variant">
+                Preserves structure, headings and tables so you don&apos;t have to
+                rebuild the document.
+              </p>
+            </div>
+            <div className="group rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
+              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-secondary/15 text-secondary transition-colors group-hover:bg-secondary group-hover:text-on-secondary">
+                {featureIcons.brain}
+              </div>
+              <h3 className="mb-1.5 text-base font-semibold text-on-surface">
+                OCR + AI for handwritten notes
+              </h3>
+              <p className="text-sm leading-relaxed text-on-surface-variant">
+                Turn photos of your notes into clean, organized and editable
+                documents.
+              </p>
+            </div>
+            <div className="group rounded-2xl border border-outline-variant bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
+              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-tertiary/15 text-tertiary transition-colors group-hover:bg-tertiary group-hover:text-on-tertiary">
+                {featureIcons.layers}
+              </div>
+              <h3 className="mb-1.5 text-base font-semibold text-on-surface">
+                .docx &amp; .pdf export
+              </h3>
+              <p className="text-sm leading-relaxed text-on-surface-variant">
+                Download your typed notes ready to study, share or submit.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="border-t border-outline-variant bg-surface py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="mb-8 text-center">
+            <h2
+              className="mb-2 text-on-surface"
+              style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600 }}
+            >
+              How NoteScan works
+            </h2>
+            <p className="mx-auto max-w-xl text-sm text-on-surface-variant">
+              Three simple steps from photo to a clean, typed document.
             </p>
           </div>
-        </div>
-      </section>
-
-      <section id="features" className="bg-surface-container-lowest py-12 sm:py-16">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <h2
-            className="mb-10 text-center text-on-surface sm:mb-12"
-            style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 500, letterSpacing: "-0.031rem", lineHeight: "1.4" }}
-          >
-            How it works
-          </h2>
-          <div className="grid gap-10 sm:grid-cols-2 sm:gap-8 md:grid-cols-3 md:gap-12">
-            <div className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-xl font-bold text-on-primary-container">
-                1
+          <div className="relative grid gap-8 md:grid-cols-3">
+            <div
+              className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-primary/0 via-outline-variant to-primary/0 md:block"
+              aria-hidden="true"
+            />
+            {[
+              {
+                step: "1",
+                title: "Upload your photos",
+                detail:
+                  "Drag photos of your handwritten notes from your phone or computer. Supports JPG, PNG, HEIC and WebP.",
+              },
+              {
+                step: "2",
+                title: "Let AI do the work",
+                detail:
+                  "Our model transcribes your handwriting, structures the text and embeds your diagrams.",
+              },
+              {
+                step: "3",
+                title: "Download & edit",
+                detail:
+                  "Get a clean, editable .docx or .pdf document, ready to study or share.",
+              },
+            ].map((s) => (
+              <div key={s.step} className="relative flex flex-col items-center text-center">
+                <div className="relative z-10 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-lg font-bold text-on-primary shadow-lg shadow-primary/30">
+                  {s.step}
+                </div>
+                <h3 className="text-base font-semibold text-on-surface">{s.title}</h3>
+                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-on-surface-variant">{s.detail}</p>
               </div>
-              <h3 className="mb-2 font-semibold text-on-surface" style={{ fontSize: "1rem" }}>
-                Upload
-              </h3>
-              <p className="text-sm text-on-surface-variant" style={{ fontSize: "0.875rem", lineHeight: "1.3125rem" }}>
-                Snap a photo or upload images of your handwritten notes. Supports
-                JPG, PNG, HEIC, and WebP up to 15MB each.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-xl font-bold text-on-primary-container">
-                2
-              </div>
-              <h3 className="mb-2 font-semibold text-on-surface" style={{ fontSize: "1rem" }}>
-                Transcribe
-              </h3>
-              <p className="text-sm text-on-surface-variant" style={{ fontSize: "0.875rem", lineHeight: "1.3125rem" }}>
-                AI-powered transcription converts your handwriting into clean,
-                structured text with headings, paragraphs, and lists.
-              </p>
-            </div>
-            <div className="text-center sm:col-span-2 md:col-span-1">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-xl font-bold text-on-primary-container">
-                3
-              </div>
-              <h3 className="mb-2 font-semibold text-on-surface" style={{ fontSize: "1rem" }}>
-                Export
-              </h3>
-              <p className="text-sm text-on-surface-variant" style={{ fontSize: "0.875rem", lineHeight: "1.3125rem" }}>
-                Download your notes as a polished .docx or .pdf document, ready
-                to share or submit.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="pricing" className="py-12 sm:py-16">
+      <section id="pricing" className="border-t border-outline-variant bg-surface-container-lowest py-12 sm:py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <h2
             className="mb-10 text-center text-on-surface sm:mb-12"
-            style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 500, letterSpacing: "-0.031rem", lineHeight: "1.4" }}
+            style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", fontWeight: 600, letterSpacing: "-0.031rem", lineHeight: "1.4" }}
           >
-            Simple pricing
+            Simple, transparent pricing
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 md:grid-cols-3">
             {(Object.entries(PLANS) as [string, (typeof PLANS)[keyof typeof PLANS]][]).map(
-              ([key, plan]) => (
+              ([key, plan]) => {
+                const isFeatured = key === "UNLIMITED";
+                return (
                 <div
                   key={key}
-                  className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:p-8"
+                  className={`relative flex flex-col rounded-2xl border p-6 shadow-sm transition-all hover:-translate-y-0.5 sm:p-8 ${
+                    key === "FREE"
+                      ? "rounded-tl-3xl bg-surface"
+                      : "rounded-tr-3xl"
+                  } ${
+                    isFeatured
+                      ? "border-primary bg-primary-container/25 ring-1 ring-primary shadow-lg"
+                      : "border-outline-variant bg-surface"
+                  }`}
                 >
+                  {isFeatured && (
+                    <span className="absolute -top-3 left-8 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-on-primary shadow">
+                      Most popular
+                    </span>
+                  )}
                   <h3 className="text-lg font-semibold text-on-surface">{plan.name}</h3>
-                  <div className="mt-4 text-4xl font-bold text-on-surface">
+                  <div className="mt-4 text-4xl font-bold tracking-tight text-on-surface">
                     {plan.monthlyPrice === 0
                       ? "Free"
                       : formatPrice(plan.monthlyPrice)}
@@ -128,20 +326,37 @@ function HomeContent() {
                       <span className="text-base font-normal text-on-surface-variant">/mo</span>
                     )}
                   </div>
-                  <ul className="mt-6 space-y-3 text-sm text-on-surface-variant">
-                    <li>{plan.pagesPerMonth} pages / month</li>
-                    <li>{plan.docxExport ? ".docx export included" : "PDF export only"}</li>
-                    <li>AI transcription</li>
-                    <li>Image embedding</li>
+                  <ul className="mt-6 flex-1 space-y-3 text-sm text-on-surface-variant">
+                    <li className="flex items-start gap-2.5">
+                      <svg viewBox="0 0 16 16" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      {plan.pagesPerMonth} pages / month
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <svg viewBox="0 0 16 16" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      {plan.docxExport ? ".docx export included" : "PDF export"}
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <svg viewBox="0 0 16 16" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      AI transcription
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <svg viewBox="0 0 16 16" fill="none" className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      Image embedding
+                    </li>
                   </ul>
                   <Link
                     href="/register"
-                    className="mt-8 block min-h-11 rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-semibold text-on-primary hover:bg-primary-light"
+                    className={`mt-8 block min-h-12 rounded-xl px-4 py-3 text-center text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isFeatured
+                        ? "bg-primary text-on-primary shadow-lg shadow-primary/30 hover:bg-primary-light"
+                        : "border border-outline-variant bg-surface-container text-on-surface hover:border-primary hover:bg-primary-container hover:text-on-primary-container"
+                    }`}
                   >
-                    {plan.monthlyPrice === 0 ? "Start Free" : "Subscribe"}
+                    {plan.monthlyPrice === 0 ? "Start free" : "Get " + plan.name}
                   </Link>
                 </div>
-              )
+                );
+              }
             )}
           </div>
         </div>
@@ -176,87 +391,32 @@ function TestimonialsContent() {
         </p>
 
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
+          {[
+            { quote: "I used to spend hours retyping my lecture notes. NoteScan does it in seconds and the formatting is spot on.", name: "Amina K.", school: "University of Lagos", tint: "bg-primary/15 text-primary" },
+            { quote: "The batch upload is a game changer. I photograph a full chapter and get a clean document back. Highly recommend.", name: "David O.", school: "Obafemi Awolowo University", tint: "bg-secondary/15 text-secondary" },
+            { quote: "Finally something that actually reads my handwriting. The .docx export saves me so much time before deadlines.", name: "Sarah M.", school: "University of Ibadan", tint: "bg-tertiary/15 text-tertiary" },
+            { quote: "I was skeptical at first but the accuracy blew me away. Even my messy chemistry notes came out perfectly structured.", name: "Chidinma A.", school: "University of Nigeria", tint: "bg-primary/15 text-primary" },
+            { quote: "As a law student I take hundreds of pages of notes. NoteScan turns them into organised documents I can search through.", name: "Emeka N.", school: "Ahmadu Bello University", tint: "bg-secondary/15 text-secondary" },
+            { quote: "The PDF export is so clean I submit it directly to my supervisors. No more retyping before group presentations.", name: "Fatima B.", school: "Bayero University Kano", tint: "bg-tertiary/15 text-tertiary" },
+          ].map((t) => (
+            <div key={t.name} className="group flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg sm:p-6">
+              <div className="mb-3 flex gap-0.5 text-primary">
+                {"★★★★★"}
+              </div>
+              <p className="mb-5 flex-1 text-sm leading-relaxed text-on-surface-variant">
+                &ldquo;{t.quote}&rdquo;
+              </p>
+              <div className="flex items-center gap-3 border-t border-outline-variant pt-4">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${t.tint}`}>
+                  {t.name.split(" ").map((w) => w[0]).join("")}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-on-surface">{t.name}</p>
+                  <p className="text-xs text-on-surface-variant">{t.school}</p>
+                </div>
+              </div>
             </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;I used to spend hours retyping my lecture notes. NoteScan
-              does it in seconds and the formatting is spot on.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">Amina K.</p>
-            <p className="text-xs text-on-surface-variant">University of Lagos</p>
-          </div>
-
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
-            </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;The batch upload is a game changer. I photograph a full
-              chapter and get a clean document back. Highly recommend.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">David O.</p>
-            <p className="text-xs text-on-surface-variant">
-              Obafemi Awolowo University
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
-            </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;Finally something that actually reads my handwriting.
-              The .docx export saves me so much time before deadlines.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">Sarah M.</p>
-            <p className="text-xs text-on-surface-variant">
-              University of Ibadan
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
-            </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;I was skeptical at first but the accuracy blew me away. Even
-              my messy chemistry notes came out perfectly structured.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">Chidinma A.</p>
-            <p className="text-xs text-on-surface-variant">
-              University of Nigeria
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
-            </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;As a law student I take hundreds of pages of notes. NoteScan
-              turns them into organised documents I can search through.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">Emeka N.</p>
-            <p className="text-xs text-on-surface-variant">
-              Ahmadu Bello University
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 text-left shadow-sm sm:p-6">
-            <div className="mb-3 flex gap-0.5 text-primary">
-              {"★★★★★"}
-            </div>
-            <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              &ldquo;The PDF export is so clean I submit it directly to my
-              supervisors. No more retyping before group presentations.&rdquo;
-            </p>
-            <p className="text-sm font-semibold text-on-surface">Fatima B.</p>
-            <p className="text-xs text-on-surface-variant">
-              Bayero University Kano
-            </p>
-          </div>
+          ))}
         </div>
       </div>
     </section>
@@ -317,7 +477,7 @@ function ContactContent() {
                   <a href="#pricing" className="hover:text-on-surface">What plans are available?</a>
                 </li>
                 <li>
-                  <a href="#features" className="hover:text-on-surface">How does NoteScan work?</a>
+                  <a href="#how-it-works" className="hover:text-on-surface">How does NoteScan work?</a>
                 </li>
                 <li>
                   <span>What file formats are supported?</span>

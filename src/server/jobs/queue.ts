@@ -23,5 +23,9 @@ export async function ensureWorkers(): Promise<void> {
     "./send-verification-email"
   );
   await registerSendVerificationEmailWorker(boss);
+  const { registerExpireSubscriptionsWorker } = await import(
+    "./expire-subscriptions"
+  );
+  await registerExpireSubscriptionsWorker(boss);
   workersRegistered = true;
 }

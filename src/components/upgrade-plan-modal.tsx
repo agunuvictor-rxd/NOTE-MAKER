@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { formatPrice } from "@/lib/config";
 
 export type UpgradePlanOption = {
@@ -19,6 +20,14 @@ function savingsPercent(plan: UpgradePlanOption): number {
   return Math.round(
     (1 - plan.yearlyPrice / (plan.monthlyPrice * 12)) * 100
   );
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function formatRatio(n: number): string {
@@ -71,15 +80,22 @@ export function UpgradePlanButton({
   plans,
   currentPlan,
   freePagesPerMonth,
+  subscriptionExpiresAt = null,
+  subscriptionCancelledAt = null,
 }: {
   plans: UpgradePlanOption[];
   currentPlan: string;
   freePagesPerMonth: number;
+  subscriptionExpiresAt?: string | null;
+  subscriptionCancelledAt?: string | null;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [cycle, setCycle] = useState<BillingCycle>("MONTHLY");
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -146,6 +162,28 @@ export function UpgradePlanButton({
     }
   }
 
+  async function handleCancelPlan() {
+    if (cancelling) return;
+    setCancelling(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/billing/cancel", { method: "POST" });
+      const data = (await res.json().catch(() => null)) as
+        | { error?: string }
+        | null;
+      if (!res.ok) {
+        throw new Error(data?.error ?? "Could not cancel your subscription.");
+      }
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not cancel your subscription."
+      );
+      setCancelling(false);
+      setConfirmCancel(false);
+    }
+  }
+
   const maxSavings = Math.max(0, ...plans.map(savingsPercent));
 
   return (
@@ -173,7 +211,7 @@ export function UpgradePlanButton({
             onKeyDown={handlePanelKeyDown}
             className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-2xl animate-[modal-panel-in_220ms_cubic-bezier(0.16,1,0.3,1)]"
           >
-            <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-primary via-primary-light to-[#8b3fd6] px-6 py-6 sm:px-8">
+            <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#5a199b] via-[#661cb0] to-[#8b3fd6] px-6 py-6 sm:px-8">
               <div
                 className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-white/10"
                 aria-hidden="true"
@@ -185,16 +223,16 @@ export function UpgradePlanButton({
 
               <div className="relative flex items-start justify-between gap-4">
                 <div>
-                  <p className="typography-label-small uppercase tracking-[0.14em] text-on-primary/70">
+                  <p className="typography-label-small uppercase tracking-[0.14em] text-white/70">
                     NoteScan
                   </p>
                   <h2
                     id="upgrade-plan-title"
-                    className="typography-title-large mt-1 text-on-primary"
+                    className="typography-title-large mt-1 text-white"
                   >
                     Upgrade your plan
                   </h2>
-                  <p className="typography-body-medium mt-1 max-w-md text-on-primary/80">
+                  <p className="typography-body-medium mt-1 max-w-md text-white/80">
                     Get more pages every month, editable DOCX exports, and keep
                     everything you&apos;ve already transcribed.
                   </p>
@@ -204,7 +242,7 @@ export function UpgradePlanButton({
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-2 text-on-primary/80 transition-colors hover:bg-white/15 hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <CloseIcon />
                 </button>
@@ -365,6 +403,70 @@ export function UpgradePlanButton({
                           `Upgrade to ${plan.name}`
                         )}
                       </button>
+
+                      {isCurrent && subscriptionExpiresAt && (
+                        subscriptionCancelledAt ? (
+                          <div
+                            role="status"
+                            className="mt-3 rounded-lg border border-outline-variant bg-surface-container px-3 py-2 text-sm text-on-surface-variant"
+                          >
+                            Subscription cancelled. You keep{" "}
+                            <strong className="text-on-surface">{plan.name}</strong>{" "}
+                            until{" "}
+                            <strong className="text-on-surface">
+                              {formatDate(subscriptionExpiresAt)}
+                            </strong>
+                            , then your plan returns to Free. No further charges
+                            will be made.
+                          </div>
+                        ) : !confirmCancel ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmCancel(true);
+                              setError(null);
+                            }}
+                            className="mt-3 min-h-11 w-full rounded-lg border border-error px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+                          >
+                            Cancel subscription
+                          </button>
+                        ) : (
+                          <div className="mt-3 rounded-lg border border-outline-variant bg-surface-container p-3">
+                            <p className="text-sm text-on-surface-variant">
+                              Cancel at the end of the period? You&apos;ll keep{" "}
+                              <strong className="text-on-surface">{plan.name}</strong>{" "}
+                              until{" "}
+                              <strong className="text-on-surface">
+                                {formatDate(subscriptionExpiresAt)}
+                              </strong>
+                              , and won&apos;t be charged again.
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={handleCancelPlan}
+                                disabled={cancelling}
+                                className="min-h-11 rounded-lg border border-error bg-error px-4 py-2 text-sm font-semibold text-on-error hover:bg-error-dark disabled:opacity-50"
+                              >
+                                {cancelling
+                                  ? "Cancelling…"
+                                  : "Yes, cancel my subscription"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConfirmCancel(false);
+                                  setError(null);
+                                }}
+                                disabled={cancelling}
+                                className="min-h-11 rounded-lg border border-outline-variant bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface hover:bg-surface-dim disabled:opacity-50"
+                              >
+                                Keep my subscription
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      )}
                     </div>
                   );
                 })}

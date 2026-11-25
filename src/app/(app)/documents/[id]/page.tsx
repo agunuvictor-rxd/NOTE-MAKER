@@ -2,7 +2,6 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { auth } from "@/server/auth";
 import { prisma } from "@/server/db";
@@ -12,14 +11,10 @@ import {
   DOC_STATUS_LABELS,
   DOC_STATUS_PILL_STYLES,
 } from "@/lib/document-status";
-import { PAGE_STATUS_LABELS, PAGE_STATUS_PILL_STYLES } from "@/lib/page-status";
 import {
-  DeleteDocumentButton,
-  ExportButtons,
-  RefreshButton,
-  RetryPageButton,
-  UploadMoreButton,
+  DocumentActions,
 } from "@/components/document-detail-actions";
+import { DocumentPageViewer } from "@/components/document-page-viewer";
 
 export async function generateMetadata({
   params,
@@ -118,7 +113,7 @@ export default async function DocumentDetailPage({
     (page) => page.status === "FAILED"
   ).length;
   const isReady = document.status === "READY_FOR_REVIEW";
-  const isProcessing = document.status === "PROCESSING";
+  const isUploaded = document.status === "UPLOADED";
   const canDocx = canExportDocx(user.plan);
 
   const createdAt = new Intl.DateTimeFormat("en-US", {
@@ -129,14 +124,14 @@ export default async function DocumentDetailPage({
     <div className="space-y-6">
       <Link
         href="/documents"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="group inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className="h-4 w-4"
+          className="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
           aria-hidden="true"
         >
           <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -144,207 +139,133 @@ export default async function DocumentDetailPage({
         Back to documents
       </Link>
 
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="min-w-0 break-words text-2xl font-bold text-on-surface sm:text-3xl">
-              {document.title}
-            </h1>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                DOC_STATUS_PILL_STYLES[document.status]
-              }`}
-            >
-              {DOC_STATUS_LABELS[document.status]}
-            </span>
+      <div className="relative overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-primary/15 blur-2xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="min-w-0 break-words text-2xl font-bold text-on-surface sm:text-3xl">
+                {document.title}
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                  DOC_STATUS_PILL_STYLES[document.status]
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+                {DOC_STATUS_LABELS[document.status]}
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                Created {createdAt}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16.5l-3.5-2-2 2-2-2-2 2-2-2z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                {document.pages.length} page{document.pages.length === 1 ? "" : "s"}
+              </span>
+              {transcribedPages > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-success">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true"><path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  {transcribedPages} transcribed
+                </span>
+              )}
+              {failedPages > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-error">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  {failedPages} failed
+                </span>
+              )}
+            </div>
           </div>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Created {createdAt} &middot; {document.pages.length} pages
-            {transcribedPages > 0 &&
-              ` &middot; ${transcribedPages} transcribed`}
-            {failedPages > 0 && ` &middot; ${failedPages} failed`}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <UploadMoreButton
-            documentId={document.id}
-            documentTitle={document.title}
-          />
-          <ExportButtons
+          <DocumentActions
             documentId={document.id}
             title={document.title}
             canDocx={canDocx}
-            disabled={!isReady}
+            isUploaded={isUploaded}
+            isReady={isReady}
           />
-          <DeleteDocumentButton documentId={document.id} />
         </div>
       </div>
 
-      {isProcessing && (
-        <div className="flex flex-col items-stretch justify-between gap-4 rounded-xl border border-tertiary-container bg-tertiary-container px-6 py-4 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
+      {isUploaded && (
+        <div className="flex items-center gap-3 rounded-2xl border border-primary-container bg-primary-container px-6 py-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-on-primary-container/10">
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="h-6 w-6 shrink-0 animate-spin text-on-tertiary-container"
+              className="h-5 w-5 text-on-primary-container"
               aria-hidden="true"
             >
-              <circle
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                className="opacity-25"
-              />
-              <path d="M22 12a10 10 0 0 0-10-10" strokeLinecap="round" />
+              <path d="M12 16V4m0 0L7 9m5-5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
             </svg>
-            <p className="text-sm text-on-tertiary-container">
-              We&apos;re transcribing your notes. This usually takes a few
-              minutes &mdash; refresh to check progress.
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-on-primary-container">
+              Your notes are uploaded and ready
+            </p>
+            <p className="text-xs text-on-primary-container/80">
+              Click &ldquo;Transcribe&rdquo; when you&apos;re ready to turn them
+              into a typed document.
             </p>
           </div>
-          <RefreshButton />
         </div>
       )}
 
       {isReady && (
-        <div className="rounded-xl border border-primary-container bg-primary-container px-6 py-4">
-          <p className="text-sm text-on-primary-container">
-            Your notes are ready. Review each page below, then export your
-            document as PDF or DOCX.
-          </p>
+        <div className="flex items-start gap-3 rounded-2xl border border-primary-container bg-primary-container px-6 py-4">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            className="mt-0.5 h-5 w-5 shrink-0 text-on-primary-container"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <div>
+            <p className="text-sm font-semibold text-on-primary-container">
+              Your notes are ready
+            </p>
+            <p className="text-sm text-on-primary-container/90">
+              Review each page below, then export your document as PDF or DOCX.
+            </p>
+          </div>
         </div>
       )}
 
-      {document.pages.map((page, index) => {
-        const image = pageImages[index];
-        const isFailed = page.status === "FAILED";
-        const isDone = page.status === "COMPLETED";
-        return (
-          <div
-            key={page.id}
-            className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm"
-          >
-            <div className="flex flex-col gap-4 border-b border-outline-variant px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className="font-semibold text-on-surface">
-                  Page {page.order}
-                </h2>
-                <p className="text-xs text-on-surface-variant">
-                  {PAGE_STATUS_LABELS[page.status]}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    PAGE_STATUS_PILL_STYLES[page.status]
-                  }`}
-                >
-                  {PAGE_STATUS_LABELS[page.status]}
-                </span>
-                {isFailed && <RetryPageButton pageId={page.id} />}
-              </div>
-            </div>
-
-            <div className="grid gap-6 p-6 lg:grid-cols-[13.75rem_1fr]">
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-outline-variant bg-surface-dim">
-                {image.mainUrl ? (
-                  <Image
-                    src={image.mainUrl}
-                    alt={`Page ${page.order} original`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 220px"
-                    unoptimized
-                    className="object-contain"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-on-surface-variant">
-                    Preview unavailable
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 space-y-4">
-                {isFailed && (
-                  <p className="rounded-lg border border-error bg-error-container px-4 py-3 text-sm text-on-error-container">
-                    Transcription failed for this page. You can retry it below
-                    (up to 3 times per 24 hours), or remove and re-upload the
-                    image.
-                  </p>
-                )}
-
-                {!isFailed && page.blocks.length === 0 && (
-                  <p className="text-sm text-on-surface-variant">
-                    {page.status === "PROCESSING"
-                      ? "Transcribing this page…"
-                      : "No text has been transcribed for this page yet."}
-                  </p>
-                )}
-
-                {page.blocks.length > 0 && (
-                  <div className="space-y-3">
-                    {page.blocks.map((block) => (
-                      <div
-                        key={block.id}
-                        className={
-                          block.isLowConfidence
-                            ? "border-l-2 border-error pl-3"
-                            : "pl-3"
-                        }
-                      >
-                        {block.type === "HEADING" ? (
-                          <h3 className="font-semibold text-on-surface">
-                            {block.content}
-                          </h3>
-                        ) : block.type === "LIST_ITEM" ? (
-                          <p className="flex gap-2 text-sm text-on-surface-variant">
-                            <span aria-hidden="true">•</span>
-                            <span>{block.content}</span>
-                          </p>
-                        ) : (
-                          <p className="text-sm text-on-surface-variant">
-                            {block.content}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {isDone && page.assets.length > 0 && (
-                  <div className="space-y-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-                      Embedded diagrams &amp; tables
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      {page.assets.map((asset, assetIndex) =>
-                        image.assetUrls[assetIndex] ? (
-                          <div
-                            key={asset.id}
-                            className="relative aspect-square w-32 overflow-hidden rounded-lg border border-outline-variant bg-surface-dim sm:w-40"
-                          >
-                            <Image
-                              src={image.assetUrls[assetIndex]}
-                              alt={`Embedded image from page ${page.order}`}
-                              fill
-                              sizes="160px"
-                              unoptimized
-                              className="object-contain"
-                            />
-                          </div>
-                        ) : null
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      <DocumentPageViewer
+        pages={document.pages.map((p) => ({
+          id: p.id,
+          order: p.order,
+          status: p.status,
+          errorMessage: p.errorMessage,
+          blocks: p.blocks.map((b) => ({
+            id: b.id,
+            order: b.order,
+            type: b.type,
+            content: b.content,
+            isLowConfidence: b.isLowConfidence,
+          })),
+          assets: p.assets.map((a) => ({
+            id: a.id,
+            imageKey: a.imageKey,
+            isFullPageFallback: a.isFullPageFallback,
+          })),
+        }))}
+        pageImages={pageImages}
+        docStatus={document.status}
+        title={document.title}
+        documentId={document.id}
+        canDocx={canDocx}
+      />
     </div>
   );
 }

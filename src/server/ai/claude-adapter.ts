@@ -1,11 +1,16 @@
 import type { AIAdapter, TranscriptionResult, TranscriptionBlock, TranscriptionRegion } from "./types";
+import type { TranscriptionSettings } from "@/lib/transcription-settings";
+import { SYNC_TIMEOUT_MS } from "@/lib/config";
 
 const MODEL_VERSION = "claude-sonnet-4-6";
 
 export class ClaudeAdapter implements AIAdapter {
   private apiKey = process.env.ANTHROPIC_API_KEY;
 
-  async transcribeImage(imageBuffer: Buffer): Promise<TranscriptionResult> {
+  async transcribeImage(
+    imageBuffer: Buffer,
+    _settings?: TranscriptionSettings
+  ): Promise<TranscriptionResult> {
     if (!this.apiKey) {
       throw new Error("ANTHROPIC_API_KEY is not configured");
     }
@@ -20,6 +25,7 @@ export class ClaudeAdapter implements AIAdapter {
         "x-api-key": this.apiKey,
         "anthropic-version": "2023-06-01",
       },
+      signal: AbortSignal.timeout(SYNC_TIMEOUT_MS),
       body: JSON.stringify({
         model: "claude-sonnet-4-20250514",
         max_tokens: 4096,

@@ -1,5 +1,7 @@
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { getOrSet, cacheKeys } from "@/server/cache";
+import { CACHE_SIGNED_URL_TTL_MS } from "@/lib/config";
 
 function assertStorageConfigured(): void {
   const { S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_ENDPOINT, S3_BUCKET } =
@@ -57,11 +59,17 @@ export async function getSignedUploadUrl(
 
 export async function getSignedDownloadUrl(key: string): Promise<string> {
   assertStorageConfigured();
-  const command = new GetObjectCommand({
-    Bucket: BUCKET,
-    Key: key,
-  });
-  return getSignedUrl(s3, command, { expiresIn: 60 * 15 });
+  return getOrSet(
+    cacheKeys.signedUrl(BUCKET, key),
+    CACHE_SIGNED_URL_TTL_MS,
+    async () => {
+      const command = new GetObjectCommand({
+        Bucket: BUCKET,
+        Key: key,
+      });
+      return getSignedUrl(s3, command, { expiresIn: 60 * 15 });
+    }
+  );
 }
 
 export async function getImageBuffer(key: string): Promise<Buffer> {
